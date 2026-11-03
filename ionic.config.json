@@ -1,0 +1,7 @@
+{
+  "name": "anahuac-navegacion",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}

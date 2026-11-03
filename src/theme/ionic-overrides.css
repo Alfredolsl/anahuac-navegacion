@@ -1,0 +1,43 @@
+/* Conecta los tokens con las variables y componentes de Ionic. */
+:root {
+  --ion-font-family: var(--font-family-body);
+  --ion-background-color: var(--color-surface);
+  --ion-background-color-rgb: 255, 255, 255;
+  --ion-text-color: var(--color-text);
+  --ion-text-color-rgb: 0, 0, 0;
+  --ion-border-color: var(--color-border);
+
+  /* Ionic necesita los valores RGB; deben coincidir con --palette-primary. */
+  --ion-color-primary: var(--palette-primary);
+  --ion-color-primary-rgb: 67, 47, 100;
+  --ion-color-primary-contrast: var(--neutral-0);
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #3b2958;
+  --ion-color-primary-tint: #564478;
+}
+
+ion-tab-bar {
+  --background: var(--color-surface);
+  --border: 0;
+  height: calc(var(--size-tab-bar) + var(--safe-bottom));
+  border-top: 1px solid var(--color-border);
+}
+
+ion-tab-button {
+  --background: var(--color-surface);
+  --color: var(--color-text);
+  --color-selected: var(--color-text-on-selected);
+  --padding-start: 0;
+  --padding-end: 0;
+  --ripple-color: transparent;
+}
+
+ion-tab-button.tab-selected {
+  --background: var(--color-surface-selected);
+  --background-focused: var(--color-surface-selected);
+}
+
+ion-tab-button ion-label {
+  margin: 0;
+  font: var(--type-tab);
+}

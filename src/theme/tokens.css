@@ -1,0 +1,131 @@
+/*
+ * Tokens de diseño con la identidad de marca Anáhuac.
+ * Primitivos: valores crudos. Semánticos: lo que usan los componentes.
+ * Los componentes solo deben usar los semánticos. No se usan degradados.
+ */
+:root {
+  /* Primitivos: marca */
+  --palette-primary: #432f64;
+  --palette-primary-pressed: #5d428c;
+  --palette-accent: #ff5900;
+  --palette-brown: #6b3f23;
+  --palette-purple-300: #9267dc;
+  --palette-purple-200: #b99ee8;
+  --palette-purple-100: #cdb9ef;
+
+  /* Primitivos: neutros */
+  --neutral-0: #ffffff;
+  --neutral-50: #f7f7f7;
+  --neutral-100: #ededed;
+  --neutral-200: #dedede;
+  --neutral-300: #c7c7c7;
+  --neutral-400: #a0a0a0;
+  --neutral-500: #757575;
+  --neutral-600: #5e5e5e;
+  --neutral-700: #474747;
+  --neutral-800: #2e2e2e;
+  --neutral-900: #1a1a1a;
+  --neutral-1000: #000000;
+
+  /* Semánticos: superficies */
+  --color-surface: var(--neutral-0);
+  --color-surface-muted: var(--neutral-50);
+  --color-surface-placeholder: var(--neutral-200);
+  --color-surface-map: var(--neutral-200);
+  --color-surface-selected: var(--palette-primary);
+  --color-text-on-selected: var(--neutral-0);
+
+  /* Semánticos: acción */
+  --color-action-primary: var(--palette-primary);
+  --color-action-primary-pressed: var(--palette-primary-pressed);
+  --color-on-action-primary: var(--neutral-0);
+  --color-action-secondary: var(--palette-primary);
+  --color-action-secondary-pressed: var(--palette-purple-100);
+  --color-action-tertiary: var(--neutral-200);
+  --color-action-tertiary-pressed: var(--neutral-300);
+  --color-action-disabled: var(--neutral-200);
+  --color-on-action-disabled: var(--neutral-600);
+  --color-focus: var(--palette-primary);
+  --color-favorite: var(--palette-primary);
+
+  /* Semánticos: pines, ruta y ubicación. Encima, solo texto oscuro. */
+  --color-accent: var(--palette-accent);
+  --color-on-accent: var(--neutral-1000);
+
+  /* Semánticos: texto */
+  --color-text: var(--neutral-1000);
+  --color-text-body: var(--neutral-900);
+  --color-text-secondary: var(--neutral-700);
+  --color-text-muted: var(--neutral-600);
+
+  /* Semánticos: bordes */
+  --color-border-strong: var(--neutral-500);
+  --color-border: var(--neutral-300);
+
+  /* Semánticos: estados. Los "on" indican el texto legible sobre cada color. */
+  --color-status-available: var(--palette-purple-300);
+  --color-on-status-available: var(--neutral-1000);
+  --color-status-occupied: var(--neutral-500);
+  --color-on-status-occupied: var(--neutral-0);
+  --color-status-error: var(--palette-accent);
+  --color-on-status-error: var(--neutral-1000);
+  --color-status-warning: var(--palette-brown);
+  --color-on-status-warning: var(--neutral-0);
+  --color-status-info: var(--palette-brown);
+  --color-on-status-info: var(--neutral-0);
+
+  /* Tipografía: familias y pesos */
+  --font-family-title: 'Zilla Slab', Georgia, serif;
+  --font-family-body: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Tipografía: tamaños */
+  --font-size-title: 24px;
+  --font-size-heading: 18px;
+  --font-size-body: 16px;
+  --font-size-body-small: 14px;
+  --font-size-caption: 12px;
+  --font-size-button: 14px;
+  --font-size-tab: 10px;
+
+  /* Tipografía: estilos listos para usar con la propiedad `font` */
+  --type-title: var(--font-weight-semibold) var(--font-size-title) / 30px var(--font-family-title);
+  --type-heading: var(--font-weight-semibold) var(--font-size-heading) / 24px var(--font-family-title);
+  --type-body: var(--font-weight-regular) var(--font-size-body) / 22px var(--font-family-body);
+  --type-body-medium: var(--font-weight-medium) var(--font-size-body) / 22px var(--font-family-body);
+  --type-body-small: var(--font-weight-regular) var(--font-size-body-small) / 20px var(--font-family-body);
+  --type-body-small-medium: var(--font-weight-medium) var(--font-size-body-small) / 20px var(--font-family-body);
+  --type-caption: var(--font-weight-regular) var(--font-size-caption) / 16px var(--font-family-body);
+  --type-caption-medium: var(--font-weight-medium) var(--font-size-caption) / 16px var(--font-family-body);
+  --type-button: var(--font-weight-medium) var(--font-size-button) / 20px var(--font-family-body);
+  --type-tab: var(--font-weight-regular) var(--font-size-tab) / 12px var(--font-family-body);
+
+  /* Espaciado */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-48: 48px;
+  --screen-gutter: var(--space-24);
+
+  /* Radios */
+  --radius-none: 0;
+  --radius-sheet: 8px;
+  --radius-pill: 999px;
+
+  /* Tamaños */
+  --size-tab-bar: 60px;
+  --size-sheet-handle-width: 48px;
+  --size-sheet-handle-height: 4px;
+
+  /* Áreas seguras: el wireframe no las contempla */
+  --safe-top: var(--ion-safe-area-top, 0px);
+  --safe-bottom: var(--ion-safe-area-bottom, 0px);
+}
