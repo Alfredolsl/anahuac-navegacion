@@ -1,17 +1,32 @@
 /*
- * Tokens de diseño con la identidad de marca Anáhuac.
+ * Tokens de diseño con la identidad de marca Anáhuac (Manual de Identidad, feb. 2025).
  * Primitivos: valores crudos. Semánticos: lo que usan los componentes.
- * Los componentes solo deben usar los semánticos. No se usan degradados.
+ * Los componentes solo deben usar los semánticos.
+ *
+ * Reglas del manual (p. 22): los colores se usan al 100%, sin aclarar, sin
+ * transparencias y sin degradados (excepto en diagramas, como el mapa).
+ * El naranja es el color protagonista, como en la señalización del campus.
+ * El café se reserva para el logotipo y contextos oficiales.
+ *
+ * Contraste sobre naranja: texto negro 6.7:1 (cualquier tamaño);
+ * texto blanco 3.1:1 (solo títulos de 24px o más, como en los letreros).
  */
 :root {
-  /* Primitivos: marca */
-  --palette-primary: #432f64;
-  --palette-primary-pressed: #5d428c;
-  --palette-accent: #ff5900;
+  /* Primitivos: colores institucionales (p. 21) */
+  --palette-orange: #ff5900;
   --palette-brown: #6b3f23;
-  --palette-purple-300: #9267dc;
-  --palette-purple-200: #b99ee8;
-  --palette-purple-100: #cdb9ef;
+
+  /* Primitivos: paleta secundaria, morada monocromática (p. 23) */
+  --palette-jacarta: #432f64;
+  --palette-butterfly-bush: #5d428c;
+  --palette-medium-purple: #9267dc;
+  --palette-biloba: #b99ee8;
+  --palette-biloba-light: #cdb9ef; /* El manual repite #5D428C por error; su RGB es 205, 185, 239. */
+
+  /* Primitivos: paleta secundaria, acentos (p. 23) */
+  --palette-cinnabar: #ea2828;
+  --palette-denim: #0f66ab;
+  --palette-school-bus-yellow: #ffda00;
 
   /* Primitivos: neutros */
   --neutral-0: #ffffff;
@@ -32,24 +47,29 @@
   --color-surface-muted: var(--neutral-50);
   --color-surface-placeholder: var(--neutral-200);
   --color-surface-map: var(--neutral-200);
-  --color-surface-selected: var(--palette-primary);
-  --color-text-on-selected: var(--neutral-0);
+  --color-surface-selected: var(--palette-orange);
+  --color-text-on-selected: var(--neutral-1000);
 
-  /* Semánticos: acción */
-  --color-action-primary: var(--palette-primary);
-  --color-action-primary-pressed: var(--palette-primary-pressed);
+  /* Semánticos: marca. Bloques protagonistas (ilustraciones, logotipo, encabezados). */
+  --color-brand: var(--palette-orange);
+  --color-on-brand: var(--neutral-1000);
+  --color-on-brand-large: var(--neutral-0);
+
+  /* Semánticos: acción. El morado da al botón principal contraste alto con texto blanco. */
+  --color-action-primary: var(--palette-jacarta);
+  --color-action-primary-pressed: var(--palette-butterfly-bush);
   --color-on-action-primary: var(--neutral-0);
-  --color-action-secondary: var(--palette-primary);
-  --color-action-secondary-pressed: var(--palette-purple-100);
+  --color-action-secondary: var(--palette-jacarta);
+  --color-action-secondary-pressed: var(--palette-biloba-light);
   --color-action-tertiary: var(--neutral-200);
   --color-action-tertiary-pressed: var(--neutral-300);
   --color-action-disabled: var(--neutral-200);
   --color-on-action-disabled: var(--neutral-600);
-  --color-focus: var(--palette-primary);
-  --color-favorite: var(--palette-primary);
+  --color-focus: var(--palette-jacarta);
+  --color-favorite: var(--palette-orange);
 
   /* Semánticos: pines, ruta y ubicación. Encima, solo texto oscuro. */
-  --color-accent: var(--palette-accent);
+  --color-accent: var(--palette-orange);
   --color-on-accent: var(--neutral-1000);
 
   /* Semánticos: texto */
@@ -62,16 +82,19 @@
   --color-border-strong: var(--neutral-500);
   --color-border: var(--neutral-300);
 
-  /* Semánticos: estados. Los "on" indican el texto legible sobre cada color. */
-  --color-status-available: var(--palette-purple-300);
+  /*
+   * Semánticos: estados. Los "on" indican el texto legible sobre cada color.
+   * Usan los acentos de la paleta secundaria para no confundirse con el naranja de marca.
+   */
+  --color-status-available: var(--palette-medium-purple);
   --color-on-status-available: var(--neutral-1000);
   --color-status-occupied: var(--neutral-500);
   --color-on-status-occupied: var(--neutral-0);
-  --color-status-error: var(--palette-accent);
+  --color-status-error: var(--palette-cinnabar);
   --color-on-status-error: var(--neutral-1000);
-  --color-status-warning: var(--palette-brown);
-  --color-on-status-warning: var(--neutral-0);
-  --color-status-info: var(--palette-brown);
+  --color-status-warning: var(--palette-school-bus-yellow);
+  --color-on-status-warning: var(--neutral-1000);
+  --color-status-info: var(--palette-denim);
   --color-on-status-info: var(--neutral-0);
 
   /* Tipografía: familias y pesos */

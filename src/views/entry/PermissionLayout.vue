@@ -37,7 +37,7 @@ defineProps<{ title: string }>();
   flex: none;
   width: 200px;
   height: 200px;
-  background: var(--color-surface-placeholder);
+  background: var(--color-brand);
   border-radius: var(--radius-pill);
 }
 

@@ -43,8 +43,7 @@ const emit = defineEmits<{ submit: [] }>();
 .auth__logo {
   width: 96px;
   height: 96px;
-  background: var(--color-surface-placeholder);
-  border: 1px solid var(--color-border-strong);
+  background: var(--color-brand);
 }
 
 .auth__fields {

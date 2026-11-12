@@ -10,7 +10,8 @@
             <span class="gallery__status gallery__status--available">Disponible</span>
             <span class="gallery__status gallery__status--occupied">Ocupado</span>
             <span class="gallery__status gallery__status--error">Error</span>
-            <span class="gallery__status gallery__status--warning">Advertencia / Información</span>
+            <span class="gallery__status gallery__status--warning">Advertencia</span>
+            <span class="gallery__status gallery__status--info">Información</span>
           </div>
         </section>
 
@@ -155,6 +156,11 @@ void selectFilter();
 .gallery__status--warning {
   color: var(--color-on-status-warning);
   background: var(--color-status-warning);
+}
+
+.gallery__status--info {
+  color: var(--color-on-status-info);
+  background: var(--color-status-info);
 }
 
 .gallery__chips {

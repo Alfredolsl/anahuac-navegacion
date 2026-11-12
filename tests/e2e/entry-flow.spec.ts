@@ -73,8 +73,8 @@ test.describe('con ubicación concedida', () => {
       await expect(page).toHaveURL(new RegExp(`/tabs/${path}$`));
       const selected = page.locator('ion-tab-button.tab-selected');
       await expect(selected).toHaveText(label);
-      await expect(selected).toHaveCSS('background-color', 'rgb(67, 47, 100)');
-      await expect(selected).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(selected).toHaveCSS('background-color', 'rgb(255, 89, 0)');
+      await expect(selected).toHaveCSS('color', 'rgb(0, 0, 0)');
     }
 
     await page.locator('ion-tab-button', { hasText: 'Perfil' }).click();
@@ -152,9 +152,15 @@ test('aplica la identidad de marca', async ({ page }) => {
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
   expect(await page.evaluate(() => document.fonts.check('600 24px "Zilla Slab"'))).toBe(true);
 
+  // Naranja protagonista con texto blanco solo en tamaño de título.
+  const hero = page.locator('.onboarding__image');
+  await expect(hero).toHaveCSS('background-color', 'rgb(255, 89, 0)');
+  await expect(hero).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(hero).toHaveCSS('font-size', '24px');
+
   await page.goto('/dev/componentes');
   await expect(page.locator('.pin-icon').first()).toHaveCSS('background-color', 'rgb(255, 89, 0)');
-  await expect(page.locator('.field__input--invalid')).toHaveCSS('border-top-color', 'rgb(255, 89, 0)');
+  await expect(page.locator('.field__input--invalid')).toHaveCSS('border-top-color', 'rgb(234, 40, 40)');
   await expect(page.locator('.field__message--error')).toHaveCSS('color', 'rgb(0, 0, 0)');
 });
 

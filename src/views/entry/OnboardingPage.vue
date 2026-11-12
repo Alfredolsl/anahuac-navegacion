@@ -7,7 +7,7 @@
         </div>
 
         <div class="onboarding__main">
-          <div class="onboarding__image t-body">Mapa del campus</div>
+          <div class="onboarding__image">Mapa del campus</div>
           <div class="onboarding__copy">
             <h1 class="t-title">{{ current.title }}</h1>
             <p class="t-body">{{ current.description }}</p>
@@ -89,7 +89,9 @@ function next(): void {
   width: 100%;
   max-height: 40dvh;
   aspect-ratio: 354 / 350;
-  background: var(--color-surface-placeholder);
+  font: var(--type-title);
+  color: var(--color-on-brand-large);
+  background: var(--color-brand);
 }
 
 .onboarding__copy {

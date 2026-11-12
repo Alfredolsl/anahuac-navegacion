@@ -7,13 +7,13 @@
   --ion-text-color-rgb: 0, 0, 0;
   --ion-border-color: var(--color-border);
 
-  /* Ionic necesita los valores RGB; deben coincidir con --palette-primary. */
-  --ion-color-primary: var(--palette-primary);
-  --ion-color-primary-rgb: 67, 47, 100;
-  --ion-color-primary-contrast: var(--neutral-0);
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #3b2958;
-  --ion-color-primary-tint: #564478;
+  /* Ionic necesita los valores RGB; deben coincidir con --palette-orange. */
+  --ion-color-primary: var(--palette-orange);
+  --ion-color-primary-rgb: 255, 89, 0;
+  --ion-color-primary-contrast: var(--neutral-1000);
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #e04e00;
+  --ion-color-primary-tint: #ff691a;
 }
 
 ion-tab-bar {
