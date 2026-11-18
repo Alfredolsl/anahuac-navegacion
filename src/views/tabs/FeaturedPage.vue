@@ -21,7 +21,7 @@
               <template #actions>
                 <FavoriteToggle :place-name="place.name" active @click="saved.toggleFeatured(place.id)" />
                 <div class="featured__go">
-                  <AppButton :aria-label="`Ir a ${place.name}`" @click="ionRouter.push('/navegacion')">Ir</AppButton>
+                  <AppButton :aria-label="`Ir a ${place.name}`" @click="goTo(place.id)">Ir</AppButton>
                 </div>
               </template>
             </PlaceRow>
@@ -43,6 +43,10 @@ import { useSavedPlacesStore } from '@/stores/savedPlaces';
 
 const saved = useSavedPlacesStore();
 const ionRouter = useIonRouter();
+
+function goTo(id: string): void {
+  ionRouter.push(`/navegacion?destino=${id}`);
+}
 
 void saved.hydrate();
 </script>

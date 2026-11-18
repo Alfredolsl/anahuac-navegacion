@@ -125,5 +125,5 @@ test('pulsar la estrella no abre el lugar y "Ir" inicia la navegación', async (
 
   await page.goto('/tabs/destacados');
   await page.getByRole('button', { name: 'Ir a CASA' }).click();
-  await expect(page).toHaveURL(/\/navegacion$/);
+  await expect(page).toHaveURL(/\/navegacion\?destino=casa$/);
 });

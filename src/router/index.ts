@@ -45,8 +45,9 @@ const routes: RouteRecordRaw[] = [
 
   { path: '/buscar', component: () => import('@/views/search/SearchPage.vue') },
 
+  { path: '/lugar/:id', component: () => import('@/views/place/PlaceDetailPage.vue') },
+
   // Pantalla completa, sin tab bar: se construyen en fases siguientes
-  { path: '/lugar/:id', component: PendingScreen, meta: { title: 'Detalle de lugar' } },
   { path: '/cerca', component: PendingScreen, meta: { title: 'Cerca de mí' } },
   { path: '/navegacion', component: PendingScreen, meta: { title: 'Navegación activa' } },
   { path: '/alertas', component: PendingScreen, meta: { title: 'Alertas de clases' } },
