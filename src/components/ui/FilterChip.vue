@@ -11,18 +11,25 @@ defineProps<{ selected?: boolean }>();
 <style scoped>
 .chip {
   flex: none;
-  padding: var(--space-8) var(--space-16);
-  font: var(--type-body-small-medium);
+  min-height: 40px;
+  padding: var(--space-8) var(--space-20);
+  font: var(--type-label);
   color: var(--color-text);
   white-space: nowrap;
   cursor: pointer;
   background: var(--color-surface);
-  border: 1px solid var(--color-surface-selected);
-  border-radius: var(--radius-none);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
 }
 
-.chip--selected {
-  color: var(--color-text-on-selected);
-  background: var(--color-surface-selected);
+.chip:active {
+  background: var(--color-surface-subtle);
+}
+
+.chip--selected,
+.chip--selected:active {
+  color: var(--color-on-chip-selected);
+  background: var(--color-chip-selected);
+  border-color: var(--color-chip-selected);
 }
 </style>

@@ -4,40 +4,52 @@
   --ion-background-color: var(--color-surface);
   --ion-background-color-rgb: 255, 255, 255;
   --ion-text-color: var(--color-text);
-  --ion-text-color-rgb: 0, 0, 0;
+  /* Ionic necesita los valores RGB; deben coincidir con --neutral-900 y --palette-primary. */
+  --ion-text-color-rgb: 29, 23, 37;
   --ion-border-color: var(--color-border);
+  --ion-toolbar-background: var(--color-surface);
+  --ion-toolbar-border-color: var(--color-border);
 
-  /* Ionic necesita los valores RGB; deben coincidir con --palette-primary. */
   --ion-color-primary: var(--palette-primary);
   --ion-color-primary-rgb: 67, 47, 100;
   --ion-color-primary-contrast: var(--neutral-0);
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #3b2958;
+  --ion-color-primary-shade: #372752;
   --ion-color-primary-tint: #564478;
 }
 
+/* Barra inferior: ícono + etiqueta; el activo usa superficie suave, texto púrpura y subrayado. */
 ion-tab-bar {
   --background: var(--color-surface);
   --border: 0;
+  gap: var(--space-4);
   height: calc(var(--size-tab-bar) + var(--safe-bottom));
+  padding: var(--space-4) var(--space-8) calc(var(--space-4) + var(--safe-bottom));
   border-top: 1px solid var(--color-border);
 }
 
 ion-tab-button {
-  --background: var(--color-surface);
+  --background: transparent;
+  --background-focused: var(--color-surface-selected);
   --color: var(--color-text);
   --color-selected: var(--color-text-on-selected);
   --padding-start: 0;
   --padding-end: 0;
   --ripple-color: transparent;
+  gap: var(--space-4);
+  border-radius: var(--radius-control);
 }
 
 ion-tab-button.tab-selected {
   --background: var(--color-surface-selected);
-  --background-focused: var(--color-surface-selected);
 }
 
 ion-tab-button ion-label {
   margin: 0;
   font: var(--type-tab);
+  text-underline-offset: 3px;
+}
+
+ion-tab-button.tab-selected ion-label {
+  text-decoration: underline 2px;
 }

@@ -73,8 +73,11 @@ test.describe('con ubicación concedida', () => {
       await expect(page).toHaveURL(new RegExp(`/tabs/${path}$`));
       const selected = page.locator('ion-tab-button.tab-selected');
       await expect(selected).toHaveText(label);
-      await expect(selected).toHaveCSS('background-color', 'rgb(67, 47, 100)');
-      await expect(selected).toHaveCSS('color', 'rgb(255, 255, 255)');
+      // Activo: superficie suave, texto púrpura y etiqueta subrayada (Campus/Bottom navigation).
+      await expect(selected).toHaveCSS('background-color', 'rgb(241, 239, 245)');
+      await expect(selected).toHaveCSS('color', 'rgb(67, 47, 100)');
+      await expect(selected.locator('ion-label')).toHaveCSS('text-decoration-line', 'underline');
+      await expect(selected.locator('svg')).toBeVisible();
     }
 
     await page.locator('ion-tab-button', { hasText: 'Perfil' }).click();
@@ -158,12 +161,15 @@ test('aplica la identidad de marca', async ({ page }) => {
   const button = page.getByRole('button', { name: 'Siguiente' });
   await expect(button).toHaveCSS('background-color', 'rgb(67, 47, 100)');
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)');
-  expect(await page.evaluate(() => document.fonts.check('600 24px "Zilla Slab"'))).toBe(true);
+  await expect(button).toHaveCSS('border-top-left-radius', '8px');
+  await expect(title).toHaveCSS('font-size', '28px');
+  expect(await page.evaluate(() => document.fonts.check('600 28px "Zilla Slab"'))).toBe(true);
 
+  // Campus · Sistema visual 1.0: naranja #F15D22 para pines, rojo #B32634 para errores.
   await page.goto('/dev/componentes');
-  await expect(page.locator('.pin-icon').first()).toHaveCSS('background-color', 'rgb(255, 89, 0)');
-  await expect(page.locator('.field__input--invalid')).toHaveCSS('border-top-color', 'rgb(255, 89, 0)');
-  await expect(page.locator('.field__message--error')).toHaveCSS('color', 'rgb(0, 0, 0)');
+  await expect(page.locator('.pin-icon').first()).toHaveCSS('background-color', 'rgb(241, 93, 34)');
+  await expect(page.locator('.field__input--invalid')).toHaveCSS('border-top-color', 'rgb(179, 38, 52)');
+  await expect(page.locator('.field__message--error')).toHaveCSS('color', 'rgb(179, 38, 52)');
 });
 
 test('Omitir salta el onboarding y no se puede saltar el login', async ({ page }) => {

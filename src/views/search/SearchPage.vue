@@ -4,7 +4,7 @@
       <div class="screen search">
         <div class="search__box">
           <button class="search__back" type="button" aria-label="Regresar" @click="goBack">
-            <span class="search__back-icon" aria-hidden="true"></span>
+            <AppIcon name="chevron-left" />
           </button>
           <input
             v-model="query"
@@ -31,7 +31,7 @@
             @select="openPlace(place.id)"
           >
             <template v-if="!isSearching" #icon>
-              <span class="search__recent-icon" aria-hidden="true"></span>
+              <AppIcon class="search__recent-icon" name="clock" />
             </template>
             <template #actions>
               <FavoriteToggle
@@ -51,6 +51,7 @@
 import { IonContent, IonPage, useIonRouter } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import AppIcon from '@/components/ui/AppIcon.vue';
 import FavoriteToggle from '@/components/ui/FavoriteToggle.vue';
 import PlaceRow from '@/components/ui/PlaceRow.vue';
 import { describePlaceBuilding, describePlaceLocation, filterPlaces } from '@/services/places.service';
@@ -89,11 +90,12 @@ function openPlace(id: string): void {
   align-items: center;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
 }
 
 .search__box:has(.search__input:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: -1px;
+  border-color: var(--color-focus);
+  outline: 1px solid var(--color-focus);
 }
 
 .search__back {
@@ -101,23 +103,14 @@ function openPlace(id: string): void {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
+  width: 48px;
   height: 48px;
   padding: 0;
+  color: var(--color-text);
   cursor: pointer;
   background: none;
   border: 0;
-}
-
-/* El SVG ya aporta 50 % de opacidad; sobre texto principal da el gris del wireframe. */
-.search__back-icon {
-  display: block;
-  width: 9px;
-  height: 16px;
-  background: var(--color-text);
-  transform: rotate(180deg);
-  -webkit-mask: url('@/assets/icons/chevron-right.svg') center / contain no-repeat;
-  mask: url('@/assets/icons/chevron-right.svg') center / contain no-repeat;
+  border-radius: var(--radius-control);
 }
 
 .search__input {
@@ -132,7 +125,7 @@ function openPlace(id: string): void {
 }
 
 .search__input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-text-placeholder);
   opacity: 1;
 }
 
@@ -141,11 +134,6 @@ function openPlace(id: string): void {
 }
 
 .search__recent-icon {
-  display: block;
-  width: 28px;
-  height: 28px;
-  background: var(--color-text);
-  -webkit-mask: url('@/assets/icons/clock.svg') center / contain no-repeat;
-  mask: url('@/assets/icons/clock.svg') center / contain no-repeat;
+  color: var(--color-text-secondary);
 }
 </style>

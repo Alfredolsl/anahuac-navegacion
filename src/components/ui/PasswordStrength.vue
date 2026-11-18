@@ -69,6 +69,7 @@ const level = computed(() => {
 .strength__track {
   height: 6px;
   background: var(--color-strength-track);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 

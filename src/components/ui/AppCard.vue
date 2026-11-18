@@ -18,26 +18,27 @@ defineProps<{ eyebrow?: string; title?: string }>();
   flex-direction: column;
   gap: var(--space-16);
   width: 100%;
-  padding: var(--space-16) var(--space-12);
+  padding: var(--space-16);
   background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
 }
 
 .card__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-10);
+  gap: var(--space-4);
 }
 
 .card__eyebrow {
   margin: 0;
   font: var(--type-caption);
-  color: var(--color-text);
+  color: var(--color-text-secondary);
 }
 
 .card__title {
   margin: 0;
-  font: var(--type-body);
+  font: var(--type-h6);
   color: var(--color-text);
 }
 </style>

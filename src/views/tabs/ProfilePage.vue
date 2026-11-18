@@ -12,16 +12,16 @@
           </div>
         </div>
 
-        <nav aria-label="Opciones de perfil">
-          <SettingsRow @click="ionRouter.push('/alertas')">Alertas de clases</SettingsRow>
-          <SettingsRow @click="ionRouter.push('/repaso-onboarding')">Ver onboarding</SettingsRow>
-          <SettingsRow @click="openLocationStatus">Estado de ubicación</SettingsRow>
-          <SettingsRow @click="ionRouter.push('/edificios')">Edificio y pisos</SettingsRow>
-          <SettingsRow @click="ionRouter.push('/cerca')">Lugares cerca de mí</SettingsRow>
-          <SettingsRow @click="ionRouter.push('/reportar')">Reportar un error</SettingsRow>
+        <nav class="profile__menu" aria-label="Opciones de perfil">
+          <SettingsRow icon="bell" @click="ionRouter.push('/alertas')">Alertas de clases</SettingsRow>
+          <SettingsRow icon="info" @click="ionRouter.push('/repaso-onboarding')">Ver onboarding</SettingsRow>
+          <SettingsRow icon="locate-fixed" @click="openLocationStatus">Estado de ubicación</SettingsRow>
+          <SettingsRow icon="building" @click="ionRouter.push('/edificios')">Edificio y pisos</SettingsRow>
+          <SettingsRow icon="map-pin" @click="ionRouter.push('/cerca')">Lugares cerca de mí</SettingsRow>
+          <SettingsRow icon="triangle-alert" @click="ionRouter.push('/reportar')">Reportar un error</SettingsRow>
         </nav>
 
-        <AppButton @click="signOut">Cerrar sesión</AppButton>
+        <AppButton variant="secondary" @click="signOut">Cerrar sesión</AppButton>
       </div>
     </ion-content>
   </ion-page>
@@ -78,6 +78,16 @@ async function signOut(): Promise<void> {
   height: 64px;
   background: var(--color-surface-placeholder);
   border-radius: var(--radius-pill);
+}
+
+.profile__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
 }
 
 .profile__identity {

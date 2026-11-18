@@ -1,85 +1,110 @@
 /*
- * Tokens de diseño con la identidad de marca Anáhuac.
+ * Tokens de diseño: Campus · Sistema visual 1.0 (Figma, página "Identidad Visual").
  * Primitivos: valores crudos. Semánticos: lo que usan los componentes.
- * Los componentes solo deben usar los semánticos. No se usan degradados.
+ * Los componentes solo deben usar los semánticos. Sin degradados ni transparencias de marca;
+ * púrpura para acciones y orientación, naranja para énfasis (nunca para estados).
  */
 :root {
   /* Primitivos: marca */
   --palette-primary: #432f64;
-  --palette-primary-pressed: #5d428c;
-  --palette-accent: #ff5900;
-  --palette-brown: #6b3f23;
+  /* Hover y pressed tomados de las capturas de controles; Figma no los publica como variables. */
+  --palette-primary-hover: #372752;
+  --palette-primary-pressed: #2a1d40;
+  --palette-secondary: #f15d22;
+  --palette-accent: #6b3f23;
   --palette-purple-300: #9267dc;
   --palette-purple-200: #b99ee8;
   --palette-purple-100: #cdb9ef;
 
-  /* Primitivos: neutros */
+  /* Primitivos: neutros con tinte púrpura (50 → 900) */
   --neutral-0: #ffffff;
-  --neutral-50: #f7f7f7;
-  --neutral-100: #ededed;
-  --neutral-200: #dedede;
-  --neutral-300: #c7c7c7;
-  --neutral-400: #a0a0a0;
-  --neutral-500: #757575;
-  --neutral-600: #5e5e5e;
-  --neutral-700: #474747;
-  --neutral-800: #2e2e2e;
-  --neutral-900: #1a1a1a;
-  --neutral-1000: #000000;
+  --neutral-50: #faf9fc;
+  --neutral-100: #f1eff5;
+  --neutral-200: #e3dfeb;
+  --neutral-300: #c9c2d4;
+  --neutral-400: #a59ab5;
+  --neutral-500: #7d708f;
+  --neutral-600: #62566f;
+  --neutral-700: #4b4058;
+  --neutral-800: #302739;
+  --neutral-900: #1d1725;
+
+  /* Primitivos: estados (texto + fondo) */
+  --state-success: #206345;
+  --state-success-bg: #e8f5ec;
+  --state-error: #b32634;
+  --state-error-bg: #fdecef;
+  --state-warning: #805500;
+  --state-warning-bg: #fff5dc;
+  --state-info: #245a9c;
+  --state-info-bg: #eaf2ff;
 
   /* Semánticos: superficies */
   --color-surface: var(--neutral-0);
   --color-surface-muted: var(--neutral-50);
+  --color-surface-subtle: var(--neutral-100);
   --color-surface-placeholder: var(--neutral-200);
   --color-surface-map: var(--neutral-200);
-  --color-surface-selected: var(--palette-primary);
-  --color-text-on-selected: var(--neutral-0);
+  /* Elemento seleccionado sin relleno fuerte (pestañas, menús): superficie suave + texto púrpura. */
+  --color-surface-selected: var(--neutral-100);
+  --color-text-on-selected: var(--palette-primary);
 
   /* Semánticos: acción */
   --color-action-primary: var(--palette-primary);
+  --color-action-primary-hover: var(--palette-primary-hover);
   --color-action-primary-pressed: var(--palette-primary-pressed);
   --color-on-action-primary: var(--neutral-0);
-  --color-action-secondary: var(--palette-primary);
-  --color-action-secondary-pressed: var(--palette-purple-100);
-  --color-action-tertiary: var(--neutral-200);
-  --color-action-tertiary-pressed: var(--neutral-300);
+  --color-action-secondary: var(--neutral-900);
+  --color-action-secondary-border: var(--neutral-300);
+  --color-action-secondary-pressed: var(--neutral-100);
+  --color-action-tertiary: transparent;
+  --color-action-tertiary-pressed: var(--neutral-100);
   --color-action-disabled: var(--neutral-200);
-  --color-on-action-disabled: var(--neutral-600);
+  --color-on-action-disabled: var(--neutral-500);
   --color-focus: var(--palette-primary);
   --color-favorite: var(--palette-primary);
+  --color-chip-selected: var(--palette-primary);
+  --color-on-chip-selected: var(--neutral-0);
 
   /* Semánticos: pines, ruta y ubicación. Encima, solo texto oscuro. */
-  --color-accent: var(--palette-accent);
-  --color-on-accent: var(--neutral-1000);
+  --color-accent: var(--palette-secondary);
+  --color-on-accent: var(--neutral-900);
 
   /* Semánticos: texto */
-  --color-text: var(--neutral-1000);
+  --color-text: var(--neutral-900);
   --color-text-body: var(--neutral-900);
-  --color-text-secondary: var(--neutral-700);
+  --color-text-secondary: var(--neutral-600);
   --color-text-muted: var(--neutral-600);
+  --color-text-placeholder: var(--neutral-500);
+  --color-text-link: var(--palette-primary);
 
   /* Semánticos: bordes */
-  --color-border-strong: var(--neutral-500);
-  --color-border: var(--neutral-300);
+  --color-border-strong: var(--neutral-300);
+  --color-border: var(--neutral-200);
 
-  /* Semánticos: estados. Los "on" indican el texto legible sobre cada color. */
-  --color-status-available: var(--palette-purple-300);
-  --color-on-status-available: var(--neutral-1000);
-  --color-status-occupied: var(--neutral-500);
-  --color-on-status-occupied: var(--neutral-0);
-  --color-status-error: var(--palette-accent);
-  --color-on-status-error: var(--neutral-1000);
-  --color-status-warning: var(--palette-brown);
-  --color-on-status-warning: var(--neutral-0);
-  --color-status-info: var(--palette-brown);
-  --color-on-status-info: var(--neutral-0);
+  /* Semánticos: estados. Siempre con etiqueta de texto, no solo color. */
+  --color-status-available: var(--state-success);
+  --color-on-status-available: var(--state-success-bg);
+  --color-status-occupied: var(--state-warning);
+  --color-on-status-occupied: var(--state-warning-bg);
+  --color-status-success: var(--state-success);
+  --color-status-success-bg: var(--state-success-bg);
+  --color-status-error: var(--state-error);
+  --color-status-error-bg: var(--state-error-bg);
+  --color-on-status-error: var(--state-error-bg);
+  --color-status-warning: var(--state-warning);
+  --color-status-warning-bg: var(--state-warning-bg);
+  --color-on-status-warning: var(--state-warning-bg);
+  --color-status-info: var(--state-info);
+  --color-status-info-bg: var(--state-info-bg);
+  --color-on-status-info: var(--state-info-bg);
 
   /* Semánticos: verificador de contraseña */
   --color-strength-track: var(--neutral-200);
-  --color-strength-weak: var(--palette-accent);
-  --color-strength-medium: var(--palette-purple-300);
-  --color-strength-strong: var(--palette-primary);
-  --color-rule-met: var(--palette-primary);
+  --color-strength-weak: var(--state-error);
+  --color-strength-medium: var(--state-warning);
+  --color-strength-strong: var(--state-success);
+  --color-rule-met: var(--state-success);
   --color-rule-pending: var(--neutral-500);
 
   /* Tipografía: familias y pesos */
@@ -89,28 +114,38 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
 
-  /* Tipografía: tamaños */
-  --font-size-title: 24px;
-  --font-size-heading: 18px;
+  /* Tipografía: tamaños (Campus/H1–H6, Body, Caption, Label). En móvil no se usa H1. */
+  --font-size-h3: 28px;
+  --font-size-h4: 24px;
+  --font-size-h5: 20px;
+  --font-size-h6: 18px;
   --font-size-body: 16px;
   --font-size-body-small: 14px;
   --font-size-caption: 12px;
-  --font-size-button: 14px;
-  --font-size-tab: 10px;
+  --font-size-label: 14px;
+  --font-size-label-small: 11px;
 
   /* Tipografía: estilos listos para usar con la propiedad `font` */
-  --type-title: var(--font-weight-semibold) var(--font-size-title) / 30px var(--font-family-title);
-  --type-heading: var(--font-weight-semibold) var(--font-size-heading) / 24px var(--font-family-title);
-  --type-body: var(--font-weight-regular) var(--font-size-body) / 22px var(--font-family-body);
-  --type-body-medium: var(--font-weight-medium) var(--font-size-body) / 22px var(--font-family-body);
+  --type-h3: var(--font-weight-semibold) var(--font-size-h3) / 36px var(--font-family-title);
+  --type-h4: var(--font-weight-semibold) var(--font-size-h4) / 32px var(--font-family-title);
+  --type-h5: var(--font-weight-semibold) var(--font-size-h5) / 28px var(--font-family-title);
+  --type-h6: var(--font-weight-semibold) var(--font-size-h6) / 24px var(--font-family-title);
+  --type-body: var(--font-weight-regular) var(--font-size-body) / 24px var(--font-family-body);
+  --type-body-medium: var(--font-weight-medium) var(--font-size-body) / 24px var(--font-family-body);
   --type-body-small: var(--font-weight-regular) var(--font-size-body-small) / 20px var(--font-family-body);
   --type-body-small-medium: var(--font-weight-medium) var(--font-size-body-small) / 20px var(--font-family-body);
   --type-caption: var(--font-weight-regular) var(--font-size-caption) / 16px var(--font-family-body);
   --type-caption-medium: var(--font-weight-medium) var(--font-size-caption) / 16px var(--font-family-body);
-  --type-button: var(--font-weight-medium) var(--font-size-button) / 20px var(--font-family-body);
-  --type-tab: var(--font-weight-regular) var(--font-size-tab) / 12px var(--font-family-body);
+  --type-label: var(--font-weight-medium) var(--font-size-label) / 20px var(--font-family-body);
+  --type-label-small: var(--font-weight-medium) var(--font-size-label-small) / 16px var(--font-family-body);
 
-  /* Espaciado */
+  /* Alias por rol: título de pantalla = H3; encabezado de sección = H6. */
+  --type-title: var(--type-h3);
+  --type-heading: var(--type-h6);
+  --type-button: var(--type-label);
+  --type-tab: var(--type-label-small);
+
+  /* Espaciado: ritmo de 8 */
   --space-4: 4px;
   --space-8: 8px;
   --space-10: 10px;
@@ -120,16 +155,25 @@
   --space-24: 24px;
   --space-32: 32px;
   --space-36: 36px;
+  --space-40: 40px;
   --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
   --screen-gutter: var(--space-24);
 
-  /* Radios */
+  /* Radios: 8 controles · 16 tarjetas · 24 paneles · pill filtros y badges */
   --radius-none: 0;
-  --radius-sheet: 8px;
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+  --radius-sheet: var(--radius-panel);
   --radius-pill: 999px;
 
   /* Tamaños */
-  --size-tab-bar: 60px;
+  --size-control: 48px;
+  --size-icon: 24px;
+  --size-tab-bar: 64px;
   --size-sheet-handle-width: 48px;
   --size-sheet-handle-height: 4px;
 

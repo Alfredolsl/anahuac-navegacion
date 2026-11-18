@@ -8,7 +8,7 @@
       @click="open = !open"
     >
       <span class="faq-item__label">{{ question }}</span>
-      <span class="faq-item__chevron" :class="{ 'faq-item__chevron--open': open }" aria-hidden="true"></span>
+      <AppIcon class="faq-item__chevron" :class="{ 'faq-item__chevron--open': open }" name="chevron-down" :size="20" />
     </button>
     <p v-show="open" :id="panelId" class="t-body faq-item__answer">{{ answer }}</p>
   </div>
@@ -16,6 +16,8 @@
 
 <script setup lang="ts">
 import { ref, useId } from 'vue';
+
+import AppIcon from '@/components/ui/AppIcon.vue';
 
 defineProps<{ question: string; answer: string }>();
 
@@ -25,47 +27,52 @@ const panelId = useId();
 
 <style scoped>
 .faq-item {
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
 }
 
-.faq-item:last-child {
-  border-bottom: 0;
+.faq-item:has(.faq-item__question:active) {
+  background: var(--color-surface-subtle);
 }
 
 .faq-item__question {
   display: flex;
-  gap: var(--space-10);
+  gap: var(--space-12);
   align-items: center;
   width: 100%;
-  padding: var(--space-24) var(--space-12);
+  min-height: var(--size-control);
+  padding: var(--space-12) var(--space-16);
   color: var(--color-text);
   text-align: left;
   cursor: pointer;
   background: none;
   border: 0;
+  border-radius: var(--radius-control);
 }
 
 .faq-item__label {
   flex: 1;
-  font: var(--type-body-small-medium);
+  font: var(--type-label);
 }
 
-/* El SVG ya aporta 50 % de opacidad; sobre texto principal da el gris del wireframe. */
 .faq-item__chevron {
-  flex: none;
-  width: 7px;
-  height: 12px;
-  background: var(--color-text);
+  color: var(--color-text-secondary);
   transition: transform 0.2s ease;
-  -webkit-mask: url('@/assets/icons/chevron-right.svg') center / contain no-repeat;
-  mask: url('@/assets/icons/chevron-right.svg') center / contain no-repeat;
 }
 
 .faq-item__chevron--open {
-  transform: rotate(90deg);
+  transform: rotate(180deg);
 }
 
 .faq-item__answer {
-  padding: 0 var(--space-12) var(--space-24);
+  padding: 0 var(--space-16) var(--space-16);
+  color: var(--color-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-item__chevron {
+    transition: none;
+  }
 }
 </style>

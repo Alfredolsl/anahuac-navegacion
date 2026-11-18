@@ -6,7 +6,7 @@
 
         <section class="help__faq">
           <h2 class="help__subtitle">Preguntas frecuentes</h2>
-          <div>
+          <div class="help__faq-list">
             <FaqItem
               v-for="entry in FAQ_ENTRIES"
               :key="entry.question"
@@ -77,9 +77,15 @@ async function contact(channel: SupportChannel): Promise<void> {
   gap: var(--space-8);
 }
 
+.help__faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
 .help__subtitle {
   margin: 0;
-  font: var(--type-body);
+  font: var(--type-h6);
   color: var(--color-text);
 }
 

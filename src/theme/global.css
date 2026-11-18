@@ -3,6 +3,11 @@ ion-content.surface-muted {
   --background: var(--color-surface-muted);
 }
 
+body {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
 .screen {
   display: flex;
   flex-direction: column;
@@ -14,7 +19,7 @@ ion-content.surface-muted {
 .text-link {
   padding: 0;
   font: inherit;
-  color: inherit;
+  color: var(--color-text-link);
   text-decoration: underline;
   cursor: pointer;
   background: none;

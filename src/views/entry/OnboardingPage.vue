@@ -15,13 +15,16 @@
         </div>
 
         <div class="onboarding__footer">
-          <div class="onboarding__dots" role="img" :aria-label="`Paso ${stepIndex + 1} de ${ONBOARDING_STEPS.length}`">
-            <span
-              v-for="(_, index) in ONBOARDING_STEPS"
-              :key="index"
-              class="onboarding__dot"
-              :class="{ 'onboarding__dot--active': index === stepIndex }"
-            />
+          <div class="onboarding__progress">
+            <div class="onboarding__steps" aria-hidden="true">
+              <span
+                v-for="(_, index) in ONBOARDING_STEPS"
+                :key="index"
+                class="onboarding__step"
+                :class="{ 'onboarding__step--active': index === stepIndex }"
+              />
+            </div>
+            <p class="t-caption">Paso {{ stepIndex + 1 }} de {{ ONBOARDING_STEPS.length }}</p>
           </div>
           <AppButton @click="next">Siguiente</AppButton>
         </div>
@@ -90,6 +93,7 @@ function next(): void {
   max-height: 40dvh;
   aspect-ratio: 354 / 350;
   background: var(--color-surface-placeholder);
+  border-radius: var(--radius-card);
 }
 
 .onboarding__copy {
@@ -102,27 +106,37 @@ function next(): void {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-16);
-  align-items: center;
+  gap: var(--space-24);
   justify-content: flex-end;
 }
 
-.onboarding__dots {
+/* Indicador de cuatro pasos: segmentos iguales, el actual en púrpura. */
+.onboarding__progress {
   display: flex;
-  gap: var(--space-12);
-  align-items: center;
+  flex-direction: column;
+  gap: var(--space-8);
 }
 
-.onboarding__dot {
-  width: 8px;
-  height: 8px;
-  background: var(--color-border);
+.onboarding__steps {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.onboarding__step {
+  flex: 1;
+  height: 4px;
+  background: var(--color-border-strong);
   border-radius: var(--radius-pill);
-  transition: width 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
-.onboarding__dot--active {
-  width: 28px;
-  background: var(--color-surface-selected);
+.onboarding__step--active {
+  background: var(--color-action-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding__step {
+    transition: none;
+  }
 }
 </style>

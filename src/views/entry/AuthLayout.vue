@@ -44,7 +44,7 @@ const emit = defineEmits<{ submit: [] }>();
   width: 96px;
   height: 96px;
   background: var(--color-surface-placeholder);
-  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-card);
 }
 
 .auth__fields {

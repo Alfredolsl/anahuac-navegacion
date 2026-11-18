@@ -22,7 +22,7 @@
           :title="selectedPlace.name"
         >
           <button class="map-overlay__close" type="button" aria-label="Cerrar" @click="clearSelection">
-            <span aria-hidden="true">×</span>
+            <AppIcon name="x" :size="20" />
           </button>
           <div class="map-overlay__actions">
             <AppButton variant="secondary" @click="ionRouter.push(`/lugar/${selectedPlace.id}`)">Ver detalle</AppButton>
@@ -37,7 +37,7 @@
           :title="selectedBuilding.name"
         >
           <button class="map-overlay__close" type="button" aria-label="Cerrar" @click="clearSelection">
-            <span aria-hidden="true">×</span>
+            <AppIcon name="x" :size="20" />
           </button>
           <div class="map-overlay__list">
             <PlaceRow
@@ -74,6 +74,7 @@ import { useRoute } from 'vue-router';
 
 import CampusMap, { type BuildingMarker } from '@/components/map/CampusMap.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import AppCard from '@/components/ui/AppCard.vue';
 import PinIcon from '@/components/ui/PinIcon.vue';
 import PlaceRow from '@/components/ui/PlaceRow.vue';
@@ -152,11 +153,17 @@ onIonViewWillEnter(() => location.refresh());
   gap: var(--space-8);
   align-items: center;
   padding: var(--space-16) var(--space-12);
-  font: var(--type-caption-medium);
+  min-height: var(--size-control);
+  font: var(--type-label);
   color: var(--color-text);
   cursor: pointer;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.map-overlay__nearby:active {
+  background: var(--color-surface-subtle);
 }
 
 .map-overlay__selection {
@@ -167,11 +174,13 @@ onIonViewWillEnter(() => location.refresh());
   position: absolute;
   top: 0;
   right: 0;
-  width: 44px;
-  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
   padding: 0;
-  font: var(--type-heading);
-  color: var(--color-text);
+  color: var(--color-text-secondary);
   cursor: pointer;
   background: none;
   border: 0;
