@@ -130,12 +130,20 @@ test('valida el correo institucional y permite crear cuenta', async ({ page }) =
   await expect(page).toHaveURL(/\/registro$/);
   await page.getByLabel('Nombre completo').fill('Natalia Limón');
   await page.getByLabel('Correo institucional').fill('natalia@anahuac.mx');
-  await page.getByLabel('Contraseña', { exact: true }).fill('12345678');
-  await page.getByLabel('Confirmar contraseña').fill('87654321');
+  const password = page.getByLabel('Contraseña', { exact: true });
+  const strength = page.getByRole('progressbar', { name: /Seguridad de la contraseña/ });
+  await password.fill('12345678');
+  await expect(strength).toHaveAttribute('aria-valuenow', '50');
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await expect(page.getByText('Tu contraseña debe cumplir todos los requisitos.')).toBeVisible();
+
+  await password.fill('Anahuac2026');
+  await expect(strength).toHaveAttribute('aria-valuenow', '100');
+  await page.getByLabel('Confirmar contraseña').fill('Anahuac2025');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.getByText('Las contraseñas no coinciden.')).toBeVisible();
 
-  await page.getByLabel('Confirmar contraseña').fill('12345678');
+  await page.getByLabel('Confirmar contraseña').fill('Anahuac2026');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page).toHaveURL(/\/permiso-ubicacion$/);
 });

@@ -27,9 +27,13 @@
       label="Contraseña"
       type="password"
       autocomplete="new-password"
-      placeholder="Mínimo 8 caracteres"
+      placeholder="Crea una contraseña segura"
       :error="passwordError"
-    />
+    >
+      <template #after>
+        <PasswordStrength :password="password" />
+      </template>
+    </AppTextField>
     <AppTextField
       v-model="confirmation"
       label="Confirmar contraseña"
@@ -51,9 +55,15 @@ import { useIonRouter } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import AppTextField from '@/components/ui/AppTextField.vue';
+import PasswordStrength from '@/components/ui/PasswordStrength.vue';
 import { register } from '@/services/auth.service';
 import { useSessionStore } from '@/stores/session';
-import { validateInstitutionalEmail, validateName, validatePassword, validatePasswordMatch } from '@/utils/validators';
+import {
+  validateInstitutionalEmail,
+  validateName,
+  validateNewPassword,
+  validatePasswordMatch,
+} from '@/utils/validators';
 import AuthLayout from '@/views/entry/AuthLayout.vue';
 
 const session = useSessionStore();
@@ -67,7 +77,7 @@ const submitted = ref(false);
 
 const nameError = computed(() => (submitted.value ? validateName(name.value) : ''));
 const emailError = computed(() => (submitted.value ? validateInstitutionalEmail(email.value) : ''));
-const passwordError = computed(() => (submitted.value ? validatePassword(password.value) : ''));
+const passwordError = computed(() => (submitted.value ? validateNewPassword(password.value) : ''));
 const confirmationError = computed(() =>
   submitted.value ? validatePasswordMatch(password.value, confirmation.value) : '',
 );

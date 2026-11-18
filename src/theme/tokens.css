@@ -74,6 +74,14 @@
   --color-status-info: var(--palette-brown);
   --color-on-status-info: var(--neutral-0);
 
+  /* Semánticos: verificador de contraseña */
+  --color-strength-track: var(--neutral-200);
+  --color-strength-weak: var(--palette-accent);
+  --color-strength-medium: var(--palette-purple-300);
+  --color-strength-strong: var(--palette-primary);
+  --color-rule-met: var(--palette-primary);
+  --color-rule-pending: var(--neutral-500);
+
   /* Tipografía: familias y pesos */
   --font-family-title: 'Zilla Slab', Georgia, serif;
   --font-family-body: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
