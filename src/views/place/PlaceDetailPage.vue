@@ -1,31 +1,26 @@
 <template>
   <ion-page>
-    <ion-header>
-      <ion-toolbar>
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/tabs/mapa" text="" aria-label="Regresar" />
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content>
+    <ion-content :scroll-y="false">
       <template v-if="saved.ready">
-        <div v-if="place" class="detail">
-          <button class="detail__map" type="button" :aria-label="`Ver ${place.name} en el mapa`" @click="openOnMap">
-            <CampusMap
-              :user-position="null"
-              :selected-place="place"
-              :interactive="false"
-              :aria-label="`Ubicación de ${place.name} en el mapa`"
-            />
+        <!-- Wireframe RF-01/RF-11/RF-17 y patrón "Paneles inferiores · detalle de lugar": panel sobre el mapa. -->
+        <template v-if="place">
+          <CampusMap :user-position="location.position" :selected-place="marker" />
+
+          <button class="detail__back" type="button" aria-label="Regresar" @click="goBack">
+            <AppIcon name="chevron-left" />
           </button>
 
-          <div class="screen detail__body">
+          <section class="detail__panel" :aria-labelledby="titleId">
+            <span class="detail__handle" aria-hidden="true"></span>
+
             <div class="detail__header">
               <div class="detail__title">
-                <p class="t-caption">{{ CATEGORY_LABELS[place.category] }}</p>
-                <h1 class="t-title">{{ place.name }}</h1>
+                <h1 :id="titleId" class="detail__name">{{ place.name }}</h1>
+                <p class="detail__location">{{ describePlaceLocation(place) }}</p>
               </div>
+              <span v-if="distance" class="detail__distance" aria-label="Distancia desde tu ubicación">{{
+                distance
+              }}</span>
               <FavoriteToggle
                 :place-name="place.name"
                 :active="saved.isFeatured(place.id)"
@@ -33,40 +28,19 @@
               />
             </div>
 
-            <dl class="detail__facts">
-              <div class="detail__fact">
-                <dt>Edificio</dt>
-                <dd>{{ building?.name }}</dd>
-              </div>
-              <div class="detail__fact">
-                <dt>Piso</dt>
-                <dd>{{ place.floor ?? 'Planta baja' }}</dd>
-              </div>
-              <div class="detail__fact">
-                <dt>Distancia</dt>
-                <dd>{{ place.distanceMeters }} m · {{ walkingMinutes(place.distanceMeters) }} min caminando</dd>
-              </div>
-            </dl>
+            <p v-if="!marker" class="detail__pending">
+              <AppIcon name="info" :size="16" />
+              Ubicación en el mapa por confirmar
+            </p>
 
-            <div class="detail__actions">
-              <AppButton @click="ionRouter.push(`/navegacion?destino=${place.id}`)">Cómo llegar</AppButton>
-              <AppButton variant="secondary" @click="openOnMap">Ver en el mapa</AppButton>
-            </div>
+            <button class="detail__link" type="button" @click="openBuilding">
+              Ver edificio y pisos
+              <AppIcon name="chevron-right" :size="16" />
+            </button>
 
-            <section v-if="neighbors.length" class="detail__neighbors">
-              <h2 class="t-heading">Otros lugares en {{ building?.name }}</h2>
-              <div>
-                <PlaceRow
-                  v-for="neighbor in neighbors"
-                  :key="neighbor.id"
-                  :name="neighbor.name"
-                  :detail="describeFloor(neighbor)"
-                  @select="ionRouter.push(`/lugar/${neighbor.id}`)"
-                />
-              </div>
-            </section>
-          </div>
-        </div>
+            <AppButton @click="ionRouter.push(`/navegacion?destino=${place.id}`)">Iniciar viaje</AppButton>
+          </section>
+        </template>
 
         <div v-else class="screen detail__missing">
           <h1 class="t-title">No encontramos este lugar</h1>
@@ -79,111 +53,149 @@
 </template>
 
 <script setup lang="ts">
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonPage, IonToolbar, useIonRouter } from '@ionic/vue';
-import { computed } from 'vue';
+import { IonContent, IonPage, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
+import { computed, useId } from 'vue';
 import { useRoute } from 'vue-router';
 
-import CampusMap from '@/components/map/CampusMap.vue';
+import CampusMap, { type PlaceMarker } from '@/components/map/CampusMap.vue';
 import AppButton from '@/components/ui/AppButton.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import FavoriteToggle from '@/components/ui/FavoriteToggle.vue';
-import PlaceRow from '@/components/ui/PlaceRow.vue';
-import {
-  CATEGORY_LABELS,
-  describeFloor,
-  getBuilding,
-  placesInBuilding,
-  walkingMinutes,
-} from '@/services/places.service';
+import { describePlaceLocation, distanceTo, formatDistance } from '@/services/places.service';
+import { useLocationStore } from '@/stores/location';
 import { useSavedPlacesStore } from '@/stores/savedPlaces';
 
 const saved = useSavedPlacesStore();
+const location = useLocationStore();
 const ionRouter = useIonRouter();
+const titleId = useId();
 // Ionic conserva cada página en la pila, así que el id se lee una vez y no cambia.
 const id = String(useRoute().params.id);
 
 const place = computed(() => saved.places.find((candidate) => candidate.id === id));
-const building = computed(() => (place.value ? getBuilding(place.value.buildingId) : undefined));
-const neighbors = computed(() =>
-  place.value ? placesInBuilding(saved.places, place.value.buildingId).filter(({ id: other }) => other !== id) : [],
+/** Distancia real desde el GPS; se actualiza mientras el usuario camina. */
+const distance = computed(() => {
+  const meters = place.value ? distanceTo(location.position, place.value) : null;
+  return meters === null ? null : formatDistance(meters);
+});
+const marker = computed<PlaceMarker | null>(() =>
+  place.value?.geo ? { id: place.value.id, name: place.value.name, geo: place.value.geo } : null,
 );
 
-function openOnMap(): void {
-  ionRouter.navigate(`/tabs/mapa?lugar=${id}`, 'root', 'replace');
+function goBack(): void {
+  if (ionRouter.canGoBack()) {
+    ionRouter.back();
+  } else {
+    ionRouter.replace('/tabs/mapa');
+  }
+}
+
+function openBuilding(): void {
+  if (!place.value) return;
+  ionRouter.push(`/edificios/${place.value.buildingId}?piso=${place.value.floor ?? 'PB'}`);
 }
 
 void saved.hydrate();
+onIonViewWillEnter(() => location.refresh());
 </script>
 
 <style scoped>
-.detail__map {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 200px;
+/* Botón de ícono circular del sistema (06 · Controles). */
+.detail__back {
+  position: absolute;
+  top: calc(var(--space-16) + var(--safe-top));
+  left: var(--screen-gutter);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
   padding: 0;
-  overflow: hidden;
+  color: var(--color-text);
   cursor: pointer;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
 }
 
-.detail__body {
-  gap: var(--space-24);
-  min-height: auto;
+.detail__back:active {
+  background: var(--color-surface-subtle);
+}
+
+.detail__panel {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-12) var(--screen-gutter) calc(var(--space-24) + var(--safe-bottom));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+}
+
+.detail__handle {
+  align-self: center;
+  width: var(--size-sheet-handle-width);
+  height: var(--size-sheet-handle-height);
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
 }
 
 .detail__header {
   display: flex;
-  gap: var(--space-12);
-  align-items: flex-start;
-  justify-content: space-between;
+  gap: var(--space-8);
+  align-items: center;
 }
 
 .detail__title {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
 }
 
-.detail__facts {
-  display: flex;
-  flex-direction: column;
+.detail__name {
   margin: 0;
-  border-top: 1px solid var(--color-border);
+  font: var(--type-h4);
+  color: var(--color-text);
 }
 
-.detail__fact {
-  display: flex;
-  gap: var(--space-16);
-  justify-content: space-between;
-  padding: var(--space-12) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.detail__fact dt {
-  font: var(--type-body-small);
+.detail__location,
+.detail__distance {
+  margin: 0;
+  font: var(--type-caption);
   color: var(--color-text-secondary);
 }
 
-.detail__fact dd {
-  margin: 0;
-  font: var(--type-body-small-medium);
-  color: var(--color-text);
-  text-align: right;
+.detail__distance {
+  flex: none;
 }
 
-.detail__actions {
+.detail__pending {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.detail__neighbors {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-8);
+  align-items: center;
+  margin: 0;
+  font: var(--type-caption);
+  color: var(--color-status-info);
+}
+
+.detail__link {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  font: var(--type-label);
+  color: var(--color-text-link);
+  cursor: pointer;
+  background: none;
+  border: 0;
 }
 
 .detail__missing {

@@ -99,6 +99,10 @@
   --color-status-info-bg: var(--state-info-bg);
   --color-on-status-info: var(--state-info-bg);
 
+  /* Semánticos: brújula del mapa. Norte en el naranja de marca; sur en neutro con contraste ≥ 3:1. */
+  --color-compass-north: var(--palette-secondary);
+  --color-compass-south: var(--neutral-500);
+
   /* Semánticos: verificador de contraseña */
   --color-strength-track: var(--neutral-200);
   --color-strength-weak: var(--state-error);

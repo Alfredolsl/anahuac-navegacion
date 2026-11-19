@@ -8,7 +8,7 @@
         <span class="place-row__name">{{ name }}</span>
         <span class="place-row__detail">{{ detail }}</span>
       </span>
-      <span v-if="distanceMeters !== undefined" class="place-row__detail">{{ distanceMeters }} m</span>
+      <span v-if="distance" class="place-row__detail">{{ distance }}</span>
     </button>
     <div v-if="$slots.actions" class="place-row__actions">
       <slot name="actions" />
@@ -19,8 +19,9 @@
 <script setup lang="ts">
 import PinIcon from '@/components/ui/PinIcon.vue';
 
-withDefaults(defineProps<{ name: string; detail: string; distanceMeters?: number; showIcon?: boolean }>(), {
-  distanceMeters: undefined,
+/** `distance` ya viene formateada ("155 m"); sin ella no se muestra. */
+withDefaults(defineProps<{ name: string; detail: string; distance?: string; showIcon?: boolean }>(), {
+  distance: undefined,
   showIcon: true,
 });
 

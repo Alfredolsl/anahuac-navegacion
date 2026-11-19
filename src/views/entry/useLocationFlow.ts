@@ -24,7 +24,7 @@ export function useLocationFlow(): { finish: () => Promise<void>; showDenied: ()
     } else if (ionRouter.canGoBack()) {
       ionRouter.back();
     } else {
-      ionRouter.replace('/tabs/perfil');
+      ionRouter.replace('/tabs/mapa');
     }
   }
 

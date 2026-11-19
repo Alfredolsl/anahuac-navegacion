@@ -55,7 +55,7 @@ async function finish(): Promise<void> {
   } else if (ionRouter.canGoBack()) {
     ionRouter.back();
   } else {
-    ionRouter.replace('/tabs/perfil');
+    ionRouter.replace('/tabs/mapa');
   }
 }
 

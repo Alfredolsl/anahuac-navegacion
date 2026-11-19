@@ -11,6 +11,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // Alertas de clases apagadas por defecto: usan la hora real y un aviso podría tapar botones.
+    // Las pruebas de alertas las encienden con el reloj fijo.
+    storageState: 'tests/e2e/storage-state.json',
   },
   projects: [
     {

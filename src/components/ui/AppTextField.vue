@@ -1,18 +1,46 @@
 <template>
   <div class="field">
     <label class="field__label" :for="id">{{ label }}</label>
-    <input
+    <!-- Campo "Descripción" del sistema: mismo estilo, varias líneas. -->
+    <textarea
+      v-if="multiline"
       :id="id"
       v-model="model"
-      class="field__input"
+      class="field__input field__input--multiline"
       :class="{ 'field__input--invalid': error }"
-      :type="type"
       :placeholder="placeholder"
-      :autocomplete="autocomplete"
-      :inputmode="inputmode"
+      :rows="rows"
+      :maxlength="maxlength"
       :aria-invalid="error ? 'true' : undefined"
       :aria-describedby="error || helper ? messageId : undefined"
-    />
+    ></textarea>
+    <div v-else class="field__control">
+      <input
+        :id="id"
+        v-model="model"
+        class="field__input"
+        :class="{ 'field__input--invalid': error, 'field__input--with-toggle': isPassword }"
+        :type="isPassword && revealed ? 'text' : type"
+        :placeholder="placeholder"
+        :autocomplete="autocomplete"
+        :inputmode="inputmode"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="error || helper ? messageId : undefined"
+      />
+      <!-- Mostrar u ocultar contraseña: el ojo cerrado indica que está oculta; abierto, que se ve. -->
+      <button
+        v-if="isPassword"
+        class="field__toggle"
+        type="button"
+        :aria-label="revealed ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        :aria-pressed="revealed"
+        :aria-controls="id"
+        @mousedown.prevent
+        @click="revealed = !revealed"
+      >
+        <AppIcon :name="revealed ? 'eye' : 'eye-off'" :size="20" />
+      </button>
+    </div>
     <p v-if="error" :id="messageId" class="field__message field__message--error" role="alert">{{ error }}</p>
     <p v-else-if="helper" :id="messageId" class="field__message">{{ helper }}</p>
     <slot name="after" />
@@ -20,9 +48,11 @@
 </template>
 
 <script setup lang="ts">
-import { useId } from 'vue';
+import { computed, ref, useId } from 'vue';
 
-withDefaults(
+import AppIcon from '@/components/ui/AppIcon.vue';
+
+const props = withDefaults(
   defineProps<{
     label: string;
     type?: 'text' | 'email' | 'password';
@@ -31,6 +61,9 @@ withDefaults(
     error?: string;
     autocomplete?: string;
     inputmode?: 'text' | 'email';
+    multiline?: boolean;
+    rows?: number;
+    maxlength?: number;
   }>(),
   {
     type: 'text',
@@ -39,12 +72,19 @@ withDefaults(
     error: undefined,
     autocomplete: undefined,
     inputmode: undefined,
+    multiline: false,
+    rows: 4,
+    maxlength: undefined,
   },
 );
 
 const model = defineModel<string>({ default: '' });
 const id = useId();
 const messageId = `${id}-message`;
+
+const isPassword = computed(() => props.type === 'password');
+/** Si la contraseña se muestra en claro. Empieza oculta. */
+const revealed = ref(false);
 </script>
 
 <style scoped>
@@ -69,6 +109,47 @@ const messageId = `${id}-message`;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-control);
+}
+
+.field__control {
+  position: relative;
+}
+
+/* Deja espacio al botón del ojo para que el texto no quede debajo. */
+.field__input--with-toggle {
+  padding-right: var(--size-control);
+}
+
+/* Edge agrega su propio botón para ver la contraseña; se oculta para no duplicarlo. */
+.field__input::-ms-reveal,
+.field__input::-ms-clear {
+  display: none;
+}
+
+.field__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: 100%;
+  padding: 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.field__toggle:active {
+  color: var(--color-text);
+}
+
+.field__input--multiline {
+  resize: vertical;
+  font-family: inherit;
 }
 
 .field__input::placeholder {

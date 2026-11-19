@@ -4,8 +4,6 @@ import type { RouteRecordRaw } from 'vue-router';
 import { entryGuard } from '@/router/guards';
 import TabsLayout from '@/views/tabs/TabsLayout.vue';
 
-const PendingScreen = () => import('@/views/stubs/PendingScreen.vue');
-
 const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/tabs/mapa' },
 
@@ -31,10 +29,11 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', redirect: '/tabs/mapa' },
       { path: 'mapa', component: () => import('@/views/tabs/MapPage.vue') },
-      { path: 'disponibilidad', component: PendingScreen, meta: { title: 'Disponibilidad' } },
+      { path: 'disponibilidad', component: () => import('@/views/tabs/AvailabilityPage.vue') },
       { path: 'destacados', component: () => import('@/views/tabs/FeaturedPage.vue') },
       { path: 'ayuda', component: () => import('@/views/tabs/HelpPage.vue') },
-      { path: 'perfil', component: () => import('@/views/tabs/ProfilePage.vue') },
+      // El perfil ahora es un menú lateral (botón de hamburguesa del mapa); la ruta vieja lleva al mapa.
+      { path: 'perfil', redirect: '/tabs/mapa' },
     ],
   },
 
@@ -47,12 +46,15 @@ const routes: RouteRecordRaw[] = [
 
   { path: '/lugar/:id', component: () => import('@/views/place/PlaceDetailPage.vue') },
 
-  // Pantalla completa, sin tab bar: se construyen en fases siguientes
-  { path: '/cerca', component: PendingScreen, meta: { title: 'Cerca de mí' } },
-  { path: '/navegacion', component: PendingScreen, meta: { title: 'Navegación activa' } },
-  { path: '/alertas', component: PendingScreen, meta: { title: 'Alertas de clases' } },
-  { path: '/edificios', component: PendingScreen, meta: { title: 'Edificios y pisos' } },
-  { path: '/reportar', component: PendingScreen, meta: { title: 'Reportar un error' } },
+  // Pantalla completa, sin tab bar
+  { path: '/cerca', component: () => import('@/views/place/NearbyPage.vue') },
+  { path: '/navegacion', component: () => import('@/views/navigation/NavigationPage.vue') },
+  { path: '/llegada', component: () => import('@/views/navigation/ArrivalPage.vue') },
+  { path: '/alertas', component: () => import('@/views/alerts/AlertsPage.vue') },
+  { path: '/edificios', component: () => import('@/views/place/BuildingsPage.vue') },
+  { path: '/edificios/:id', component: () => import('@/views/place/BuildingPage.vue') },
+  { path: '/reportar', component: () => import('@/views/report/ReportPage.vue') },
+  { path: '/reportar/enviado', component: () => import('@/views/report/ReportSentPage.vue') },
 ];
 
 if (import.meta.env.DEV) {

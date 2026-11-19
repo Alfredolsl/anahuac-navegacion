@@ -2,6 +2,7 @@ import { Preferences } from '@capacitor/preferences';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 
+import { useTripStore } from '@/stores/trip';
 import type { User } from '@/types/domain';
 
 const STORAGE_KEY = 'anahuac.session';
@@ -76,9 +77,10 @@ export const useSessionStore = defineStore('session', () => {
     return persist();
   }
 
-  function signOut(): Promise<void> {
+  async function signOut(): Promise<void> {
     user.value = null;
-    return persist();
+    // El viaje pendiente es de quien cerró sesión: la siguiente persona no debe verlo.
+    await Promise.all([persist(), useTripStore().end()]);
   }
 
   return { user, step, hydrate, completeOnboarding, signIn, completeLocationStep, signOut };

@@ -14,60 +14,70 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-import { MAP_SIZE } from '@/services/map-calibration';
-import type { MapPoint } from '@/types/domain';
+import { CAMPUS_BOUNDS, CAMPUS_CENTER, CAMPUS_PAN_MARGIN, MAP_TILES } from '@/services/campus';
+import type { GeoPoint } from '@/types/domain';
 
 export interface BuildingMarker {
   id: string;
   name: string;
-  map: MapPoint;
+  geo: GeoPoint;
   placeCount: number;
 }
 
 export interface PlaceMarker {
   id: string;
   name: string;
-  map: MapPoint;
+  geo: GeoPoint;
 }
 
-const MAX_ZOOM_STEPS = 3;
-/** Pasos de zoom sobre el mínimo al enfocar un lugar seleccionado. */
-const FOCUS_ZOOM_STEPS = 1.5;
+/** Zoom mínimo: el campus completo cabe en un teléfono. */
+const MIN_ZOOM = 16;
+/** Zoom inicial: los edificios se distinguen sin perder el contexto del campus. */
+const CAMPUS_ZOOM = 17;
+/** Zoom al enfocar un lugar seleccionado. */
+const FOCUS_ZOOM = 18;
 
 const props = withDefaults(
   defineProps<{
-    userPosition: MapPoint | null;
+    userPosition: GeoPoint | null;
     buildings?: BuildingMarker[];
     selectedPlace?: PlaceMarker | null;
     /** En false el mapa es una vista previa: no se arrastra, no hace zoom y no tiene marcadores de edificio. */
     interactive?: boolean;
     ariaLabel?: string;
+    /** Línea de la ruta (navegación). Si existe, la vista se ajusta para mostrarla completa. */
+    route?: GeoPoint[] | null;
+    /** Espacio en px que tapan los paneles superpuestos, para encuadrar la ruta entre ellos. */
+    fitPadding?: { top: number; bottom: number };
   }>(),
-  { buildings: () => [], selectedPlace: null, interactive: true, ariaLabel: 'Mapa del campus' },
+  {
+    buildings: () => [],
+    selectedPlace: null,
+    interactive: true,
+    ariaLabel: 'Mapa del campus',
+    route: null,
+    fitPadding: () => ({ top: 0, bottom: 0 }),
+  },
 );
 
 const emit = defineEmits<{ selectBuilding: [id: string]; mapClick: [] }>();
 
 const container = ref<HTMLElement>();
-const bounds: L.LatLngBoundsLiteral = [
-  [0, 0],
-  [MAP_SIZE.height, MAP_SIZE.width],
-];
+const campusBounds = L.latLngBounds(
+  [CAMPUS_BOUNDS.south, CAMPUS_BOUNDS.west],
+  [CAMPUS_BOUNDS.north, CAMPUS_BOUNDS.east],
+);
 
 let map: L.Map | null = null;
 let userMarker: L.Marker | null = null;
 let placeMarker: L.Marker | null = null;
 let buildingLayer: L.LayerGroup | null = null;
+let routeLine: L.Polyline | null = null;
 let resizeObserver: ResizeObserver | null = null;
 let hasInitialView = false;
 
-/** Leaflet usa Y hacia arriba; las coordenadas del proyecto, Y hacia abajo. */
-function toLatLng({ x, y }: MapPoint): L.LatLngTuple {
-  return [MAP_SIZE.height - y, x];
-}
-
-function focusZoom(): number {
-  return map!.getMinZoom() + FOCUS_ZOOM_STEPS;
+function toLatLng({ lat, lng }: GeoPoint): L.LatLngTuple {
+  return [lat, lng];
 }
 
 /** Las pestañas ocultas miden 0, así que la vista inicial espera a que el mapa tenga tamaño. */
@@ -75,23 +85,50 @@ function syncToContainerSize(): void {
   if (!map || !container.value?.clientWidth) return;
   map.invalidateSize();
 
-  // En CRS.Simple, escala = 2^zoom. getBoundsZoom no sirve: limita el resultado a un mínimo de 0.
-  const { clientWidth, clientHeight } = container.value;
-  const coverZoom = Math.log2(Math.max(clientWidth / MAP_SIZE.width, clientHeight / MAP_SIZE.height));
-  map.setMinZoom(coverZoom);
-  map.setMaxZoom(coverZoom + MAX_ZOOM_STEPS);
-
   if (!hasInitialView) {
-    if (props.selectedPlace) {
-      map.setView(toLatLng(props.selectedPlace.map), focusZoom());
+    if (props.route && props.route.length > 1) {
+      fitRoute(props.route);
+    } else if (props.selectedPlace) {
+      map.setView(toLatLng(props.selectedPlace.geo), FOCUS_ZOOM);
     } else {
-      map.setView(toLatLng(props.userPosition ?? { x: MAP_SIZE.width / 2, y: MAP_SIZE.height / 2 }), coverZoom);
+      map.setView(toLatLng(CAMPUS_CENTER), CAMPUS_ZOOM);
     }
     hasInitialView = true;
   }
 }
 
-function renderUserMarker(position: MapPoint | null): void {
+function fitRoute(route: GeoPoint[]): void {
+  map!.fitBounds(L.latLngBounds(route.map(toLatLng)), {
+    paddingTopLeft: [40, props.fitPadding.top + 40],
+    paddingBottomRight: [40, props.fitPadding.bottom + 40],
+    maxZoom: MAP_TILES.maxZoom,
+    animate: hasInitialView,
+  });
+}
+
+function renderRoute(route: GeoPoint[] | null): void {
+  if (!map) return;
+  if (!route || route.length < 2) {
+    routeLine?.remove();
+    routeLine = null;
+    return;
+  }
+  const latLngs = route.map(toLatLng);
+  if (routeLine) {
+    routeLine.setLatLngs(latLngs);
+  } else {
+    routeLine = L.polyline(latLngs, {
+      className: 'campus-map__route',
+      weight: 5,
+      dashArray: '1 10',
+      lineCap: 'round',
+      interactive: false,
+    }).addTo(map);
+  }
+  if (hasInitialView) fitRoute(route);
+}
+
+function renderUserMarker(position: GeoPoint | null): void {
   if (!map) return;
   if (!position) {
     userMarker?.remove();
@@ -118,15 +155,13 @@ function renderBuildings(buildings: BuildingMarker[]): void {
   buildingLayer = L.layerGroup(
     buildings.map((building) => {
       const label = `${building.name}: ${building.placeCount} ${building.placeCount === 1 ? 'lugar' : 'lugares'}`;
-      const marker = L.marker(toLatLng(building.map), {
+      const marker = L.marker(toLatLng(building.geo), {
         title: label,
         riseOnHover: true,
         icon: L.divIcon({
           className: 'campus-map__building',
           html: `<span aria-hidden="true">${building.placeCount}</span>`,
           iconSize: [32, 32],
-          // Arriba del rótulo que trae la imagen del mapa.
-          iconAnchor: [16, 44],
         }),
       });
       marker.on('add', () => {
@@ -147,7 +182,7 @@ function renderSelectedPlace(place: PlaceMarker | null): void {
   placeMarker = null;
   if (!place) return;
 
-  placeMarker = L.marker(toLatLng(place.map), {
+  placeMarker = L.marker(toLatLng(place.geo), {
     interactive: false,
     keyboard: false,
     zIndexOffset: 1000,
@@ -158,17 +193,17 @@ function renderSelectedPlace(place: PlaceMarker | null): void {
   placeMarker.addTo(map);
 
   if (hasInitialView) {
-    map.setView(toLatLng(place.map), Math.max(map.getZoom(), focusZoom()), { animate: props.interactive });
+    map.setView(toLatLng(place.geo), Math.max(map.getZoom(), FOCUS_ZOOM), { animate: props.interactive });
   }
 }
 
 onMounted(() => {
   map = L.map(container.value!, {
-    crs: L.CRS.Simple,
     zoomControl: false,
     attributionControl: false,
-    zoomSnap: 0,
-    maxBounds: bounds,
+    minZoom: MIN_ZOOM,
+    maxZoom: MAP_TILES.maxZoom,
+    maxBounds: campusBounds.pad(CAMPUS_PAN_MARGIN / (CAMPUS_BOUNDS.north - CAMPUS_BOUNDS.south)),
     maxBoundsViscosity: 1,
     dragging: props.interactive,
     touchZoom: props.interactive,
@@ -177,7 +212,13 @@ onMounted(() => {
     boxZoom: props.interactive,
     keyboard: props.interactive,
   });
-  L.imageOverlay(`${import.meta.env.BASE_URL}map/campus-placeholder.svg`, bounds).addTo(map);
+  // La atribución de OpenStreetMap es obligatoria; va arriba para no quedar bajo las tarjetas.
+  L.control.attribution({ position: 'topright', prefix: false }).addTo(map);
+  L.tileLayer(MAP_TILES.url, {
+    attribution: MAP_TILES.attribution,
+    maxZoom: MAP_TILES.maxZoom,
+    crossOrigin: true,
+  }).addTo(map);
   map.on('click', () => emit('mapClick'));
 
   resizeObserver = new ResizeObserver(syncToContainerSize);
@@ -186,14 +227,23 @@ onMounted(() => {
   renderUserMarker(props.userPosition);
   renderBuildings(props.buildings);
   renderSelectedPlace(props.selectedPlace);
+  renderRoute(props.route);
 });
 
 watch(() => props.userPosition, renderUserMarker);
 watch(() => props.buildings, renderBuildings);
+watch(() => props.route, renderRoute);
 watch(
   () => props.selectedPlace?.id,
   () => renderSelectedPlace(props.selectedPlace),
 );
+
+/** Vista inicial: el campus centrado, con el norte arriba (lo que hace la brújula). */
+function resetView(): void {
+  map?.setView(toLatLng(CAMPUS_CENTER), CAMPUS_ZOOM, { animate: true });
+}
+
+defineExpose({ resetView });
 
 onBeforeUnmount(() => {
   resizeObserver?.disconnect();
@@ -218,6 +268,17 @@ onBeforeUnmount(() => {
 
 .campus-map--static .campus-map__canvas {
   cursor: pointer;
+}
+
+.campus-map .leaflet-control-attribution {
+  font: var(--type-caption);
+  font-size: 10px;
+  color: var(--color-text-secondary);
+  background: rgb(255 255 255 / 85%);
+}
+
+.campus-map .leaflet-control-attribution a {
+  color: var(--color-text-link);
 }
 
 .campus-map__user {
@@ -248,6 +309,11 @@ onBeforeUnmount(() => {
 .campus-map__building:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Ruta: punteada en el color de acento (pines, ruta y ubicación). */
+.campus-map__route {
+  stroke: var(--color-accent);
 }
 
 /* La máscara toma el color del token, como PinIcon. */

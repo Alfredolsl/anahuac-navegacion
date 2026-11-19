@@ -8,6 +8,10 @@ import {
   filterPlaces,
   getBuilding,
   placesInBuilding,
+  placesOnFloor,
+  sortByDistance,
+  distanceTo,
+  formatDistance,
   walkingMinutes,
 } from '@/services/places.service';
 
@@ -30,18 +34,65 @@ describe('places.service', () => {
 
   test('describe edificio y piso', () => {
     expect(describePlaceBuilding(salon132)).toBe('Edificio 1');
-    expect(describePlaceLocation(salon132)).toBe('Edificio 1, Piso 3');
+    expect(describePlaceLocation(salon132)).toBe('Edificio 1, Piso 2');
   });
 
   test('lista los lugares de un edificio por piso y nombre', () => {
     const names = placesInBuilding(PLACES, 'edificio-1').map(({ name }) => name);
-    expect(names[0]).toBe('Baños');
-    expect(names.slice(-4)).toEqual(['Cámara de Gesell', 'Salón 132', 'Salón 133', 'Salón de confección']);
+    expect(names).toHaveLength(22);
+    expect(names.slice(0, 4)).toEqual([
+      'Atención preuniversitaria',
+      'Clínica de fisioterapia',
+      'Sala de juicios orales',
+      'Salón Sutton',
+    ]);
+    expect(names.slice(-3)).toEqual(['Salón 133', 'Salón 135', 'Salón 136']);
     expect(placesInBuilding(PLACES, 'no-existe')).toEqual([]);
   });
 
   test('todos los edificios tienen al menos un lugar', () => {
     for (const { id } of BUILDINGS) expect(placesInBuilding(PLACES, id).length).toBeGreaterThan(0);
+  });
+
+  test('filtra los espacios de un piso, con PB para los lugares sin piso', () => {
+    const names = (building: string, floor: string) => placesOnFloor(PLACES, building, floor).map(({ name }) => name);
+    expect(names('edificio-1', '1').slice(-3)).toEqual([
+      'Salón 122',
+      'Escuela Internacional de Gobierno y Estudios Globales',
+      'Escuela Internacional de Comunicación y Entretenimiento',
+    ]);
+    expect(names('edificio-1', 'PB')).toEqual([
+      'Clínica de fisioterapia',
+      'Sala de juicios orales',
+      'Salón Sutton',
+      'Atención preuniversitaria',
+    ]);
+    expect(names('cafeteria', 'PB')).toEqual(['Cafetería', 'Starbucks']);
+    expect(names('edificio-1', '9')).toEqual([]);
+  });
+
+  test('mide la distancia real desde el usuario', () => {
+    const cafeteria = { lat: 21.062289, lng: -86.843533 };
+    expect(distanceTo(cafeteria, salon132)).toBeCloseTo(77.9, 0);
+    expect(distanceTo(null, salon132)).toBeNull();
+    const pending = PLACES.find(({ id }) => id === 'salon-4d-ai-lab')!;
+    expect(distanceTo(cafeteria, pending)).toBeNull();
+  });
+
+  test('formatea distancias redondeadas a 5 m', () => {
+    expect(formatDistance(0)).toBe('5 m');
+    expect(formatDistance(77.9)).toBe('80 m');
+    expect(formatDistance(152)).toBe('150 m');
+    expect(formatDistance(1234)).toBe('1.2 km');
+  });
+
+  test('ordena por cercanía; sin posición, por nombre', () => {
+    const floor2 = placesOnFloor(PLACES, 'edificio-1', '2');
+    const cafeteria = { lat: 21.062289, lng: -86.843533 };
+    expect(sortByDistance(floor2, cafeteria)[0].name).toBe('Escuela Internacional de Biotecnología');
+    expect(sortByDistance(floor2, cafeteria).at(-1)!.name).toBe('Cámara Gesell');
+    expect(sortByDistance(floor2, null)[0].name).toBe('Cámara Gesell');
+    expect(sortByDistance(floor2, null)[1].name).toBe('Escuela Internacional de Biotecnología');
   });
 
   test('estima minutos caminando', () => {

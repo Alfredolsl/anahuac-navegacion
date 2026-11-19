@@ -27,7 +27,7 @@ describe('componentes', () => {
   });
 
   test('PlaceRow muestra la distancia solo si existe', () => {
-    expect(mount(PlaceRow, { props: { name: 'A', detail: 'B', distanceMeters: 80 } }).text()).toContain('80 m');
+    expect(mount(PlaceRow, { props: { name: 'A', detail: 'B', distance: '80 m' } }).text()).toContain('80 m');
     expect(mount(PlaceRow, { props: { name: 'A', detail: 'B' } }).text()).not.toContain(' m');
   });
 });

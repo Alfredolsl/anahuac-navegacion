@@ -51,7 +51,7 @@
               :key="place.id"
               :name="place.name"
               :detail="describePlaceLocation(place)"
-              :distance-meters="place.distanceMeters"
+              :distance="distanceLabel(place)"
             />
           </div>
         </section>
@@ -87,7 +87,8 @@ import BottomSheet from '@/components/ui/BottomSheet.vue';
 import FilterChip from '@/components/ui/FilterChip.vue';
 import PlaceRow from '@/components/ui/PlaceRow.vue';
 import SettingsRow from '@/components/ui/SettingsRow.vue';
-import { describePlaceLocation, listNearbyPlaces } from '@/services/places.service';
+import { CAMPUS_CENTER } from '@/services/campus';
+import { describePlaceLocation, distanceTo, formatDistance, listNearbyPlaces } from '@/services/places.service';
 import type { Place, PlaceCategory } from '@/types/domain';
 
 const FILTERS: { label: string; category?: PlaceCategory }[] = [
@@ -104,7 +105,13 @@ const places = ref<Place[]>([]);
 
 async function selectFilter(category?: PlaceCategory): Promise<void> {
   activeFilter.value = category;
-  places.value = await listNearbyPlaces(category);
+  // En la galería se mide desde el centro del campus para que la demo no dependa del GPS.
+  places.value = await listNearbyPlaces(CAMPUS_CENTER, category);
+}
+
+function distanceLabel(place: Place): string | undefined {
+  const meters = distanceTo(CAMPUS_CENTER, place);
+  return meters === null ? undefined : formatDistance(meters);
 }
 
 void selectFilter();

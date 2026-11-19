@@ -54,3 +54,29 @@ body {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* Aviso de próxima clase: patrón "Mensajes · información" del sistema, no el toast oscuro de Ionic. */
+ion-toast.class-alert-toast {
+  --background: var(--color-status-info-bg);
+  --color: var(--color-status-info);
+  --button-color: var(--color-status-info);
+  --border-radius: var(--radius-control);
+  --border-color: var(--color-status-info);
+  --border-style: solid;
+  --border-width: 1px;
+  --box-shadow: none;
+}
+
+ion-toast.class-alert-toast::part(message) {
+  font: var(--type-body-small);
+}
+
+ion-toast.class-alert-toast::part(button) {
+  font: var(--type-label);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+ion-toast.class-alert-toast::part(button cancel) {
+  color: var(--color-text-secondary);
+}

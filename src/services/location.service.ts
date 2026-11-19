@@ -2,8 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { AndroidSettings, IOSSettings, NativeSettings } from 'capacitor-native-settings';
 
-import { CAMPUS_CONTROL_POINTS, geoToMap, SIMULATED_POSITION } from '@/services/map-calibration';
-import type { LocationPermission, MapPoint } from '@/types/domain';
+import type { GeoPoint, LocationPermission } from '@/types/domain';
 
 const PERMISSION_DENIED_CODE = 1;
 
@@ -45,10 +44,39 @@ export async function requestLocationPermission(): Promise<LocationPermission> {
   }
 }
 
-export async function getUserMapPosition(): Promise<MapPoint> {
-  if (!CAMPUS_CONTROL_POINTS) return SIMULATED_POSITION;
-  const { coords } = await Geolocation.getCurrentPosition();
-  return geoToMap({ lat: coords.latitude, lng: coords.longitude }, CAMPUS_CONTROL_POINTS);
+/** Posición real del GPS, o null si no se pudo obtener (sin señal, tiempo agotado o permiso revocado). */
+export async function getUserPosition(): Promise<GeoPoint | null> {
+  try {
+    const { coords } = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10_000 });
+    return { lat: coords.latitude, lng: coords.longitude };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sigue la posición del GPS mientras se mueve el usuario. `heading` es el rumbo que reporta el GPS
+ * (null si está quieto o el dispositivo no lo da). Devuelve el id para detener el seguimiento.
+ */
+export async function watchUserPosition(
+  onChange: (position: GeoPoint, heading: number | null) => void,
+): Promise<string | null> {
+  try {
+    return await Geolocation.watchPosition({ enableHighAccuracy: true, timeout: 10_000, maximumAge: 5_000 }, (pos) => {
+      if (!pos) return;
+      const { heading } = pos.coords;
+      onChange(
+        { lat: pos.coords.latitude, lng: pos.coords.longitude },
+        typeof heading === 'number' && Number.isFinite(heading) ? heading : null,
+      );
+    });
+  } catch {
+    return null;
+  }
+}
+
+export async function stopWatchingPosition(id: string): Promise<void> {
+  await Geolocation.clearWatch({ id });
 }
 
 export async function openLocationSettings(): Promise<void> {

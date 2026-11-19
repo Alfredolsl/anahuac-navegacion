@@ -23,15 +23,15 @@ const RECENTS = [
   ['Salón 4D AI Lab', 'Edificio 4'],
   ['Taller de maderas', 'Talleres'],
   ['CASA', 'Edificio de contabilidad'],
-  ['Salón de confección', 'Edificio 1'],
+  ['Salón CISCO', 'Edificio 1'],
   ['Laboratorio de Fotografía', 'Talleres'],
-  ['Salón 123', 'Edificio 1'],
+  ['Clínica de fisioterapia', 'Edificio 1'],
   ['Salón de Baile', 'Edificio 3'],
 ];
 
 const FEATURED = [
   ['Salón de Conferencias 1', 'Edificio 3, Piso 1'],
-  ['Salón 132', 'Edificio 1, Piso 3'],
+  ['Salón 132', 'Edificio 1, Piso 2'],
   ['Salón 3207', 'Edificio 3, Piso 2'],
   ['Salón de Baile', 'Edificio 3, Piso 3'],
   ['Cafetería', 'Cafetería'],
@@ -106,15 +106,15 @@ test('la búsqueda filtra, permite destacar y elegir un resultado lo vuelve reci
 
   await input.fill('camara');
   await expect(page.getByRole('heading', { name: 'Resultados' })).toBeVisible();
-  await expect(page.locator('.place-row__name')).toHaveText(['Cámara de Gesell']);
-  await expect(page.locator('.place-row__detail')).toHaveText(['Edificio 1, Piso 3']);
+  await expect(page.locator('.place-row__name')).toHaveText(['Cámara Gesell']);
+  await expect(page.locator('.place-row__detail')).toHaveText(['Edificio 1, Piso 2']);
 
-  await page.getByRole('button', { name: 'Agregar Cámara de Gesell a destacados' }).click();
+  await page.getByRole('button', { name: 'Agregar Cámara Gesell a destacados' }).click();
   await page.locator('.place-row__main').click();
   await expect(page).toHaveURL(/\/lugar\/camara-gesell$/);
 
   await page.goto('/buscar');
-  await expect(page.locator('.place-row__name').first()).toHaveText('Cámara de Gesell');
+  await expect(page.locator('.place-row__name').first()).toHaveText('Cámara Gesell');
   await expect(page.locator('.place-row')).toHaveCount(RECENTS.length);
 });
 

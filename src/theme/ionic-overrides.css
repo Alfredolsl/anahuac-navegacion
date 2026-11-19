@@ -18,7 +18,7 @@
   --ion-color-primary-tint: #564478;
 }
 
-/* Barra inferior: ícono + etiqueta; el activo usa superficie suave, texto púrpura y subrayado. */
+/* Barra inferior: solo íconos; el activo usa superficie suave, ícono púrpura y una barra debajo. */
 ion-tab-bar {
   --background: var(--color-surface);
   --border: 0;
@@ -44,12 +44,25 @@ ion-tab-button.tab-selected {
   --background: var(--color-surface-selected);
 }
 
-ion-tab-button ion-label {
+/* Oculta visualmente la etiqueta sin quitarla del árbol de accesibilidad. */
+ion-tab-button .tab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  font: var(--type-tab);
-  text-underline-offset: 3px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-ion-tab-button.tab-selected ion-label {
-  text-decoration: underline 2px;
+ion-tab-button .tab-indicator {
+  display: block;
+  width: 20px;
+  height: 3px;
+  background: transparent;
+  border-radius: var(--radius-pill);
+}
+
+ion-tab-button.tab-selected .tab-indicator {
+  background: var(--color-text-on-selected);
 }

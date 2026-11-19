@@ -16,19 +16,19 @@ async function finishOnboarding(page: Page): Promise<void> {
 }
 
 async function expectMapVisible(page: Page): Promise<void> {
-  await expect(page.locator('.leaflet-image-layer')).toBeInViewport();
   const canvas = await page.locator('.campus-map__canvas').boundingBox();
   expect(canvas?.height).toBeGreaterThan(600);
   expect(canvas?.width).toBeGreaterThan(300);
 
-  // La imagen arranca ajustada para cubrir la pantalla, sin sobrar ni quedar a escala 1:1.
-  const image = await page.locator('.leaflet-image-layer').boundingBox();
-  expect(image!.height).toBeCloseTo(canvas!.height, -1);
+  // Mosaicos de OpenStreetMap con su atribución obligatoria, y los edificios del campus a la vista.
+  await expect(page.locator('.leaflet-tile-container img').first()).toBeAttached();
+  await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap');
+  await expect(page.locator('[data-building="edificio-1"]')).toBeInViewport();
 }
 
 async function submitLogin(page: Page): Promise<void> {
   await page.getByLabel('Correo institucional').fill('natalia@anahuac.mx');
-  await page.getByLabel('Contraseña').fill('12345678');
+  await page.getByLabel('Contraseña', { exact: true }).fill('12345678');
   await page.getByRole('button', { name: 'Entrar' }).click();
 }
 
@@ -38,7 +38,7 @@ async function logIn(page: Page): Promise<void> {
 }
 
 test.describe('con ubicación concedida', () => {
-  test.use({ geolocation: { latitude: 21.05, longitude: -86.85 }, permissions: ['geolocation'] });
+  test.use({ geolocation: { latitude: 21.0613, longitude: -86.8443 }, permissions: ['geolocation'] });
 
   test('recorre el flujo completo, muestra el mapa y recuerda el avance', async ({ page }) => {
     await finishOnboarding(page);
@@ -66,21 +66,24 @@ test.describe('con ubicación concedida', () => {
       ['Disponibilidad', 'disponibilidad'],
       ['Destacados', 'destacados'],
       ['Ayuda', 'ayuda'],
-      ['Perfil', 'perfil'],
       ['Mapa', 'mapa'],
     ]) {
       await page.locator('ion-tab-button', { hasText: label }).click();
       await expect(page).toHaveURL(new RegExp(`/tabs/${path}$`));
       const selected = page.locator('ion-tab-button.tab-selected');
       await expect(selected).toHaveText(label);
-      // Activo: superficie suave, texto púrpura y etiqueta subrayada (Campus/Bottom navigation).
+      // Activo: superficie suave, ícono púrpura y barra indicadora. La etiqueta solo es para lectores.
       await expect(selected).toHaveCSS('background-color', 'rgb(241, 239, 245)');
       await expect(selected).toHaveCSS('color', 'rgb(67, 47, 100)');
-      await expect(selected.locator('ion-label')).toHaveCSS('text-decoration-line', 'underline');
       await expect(selected.locator('svg')).toBeVisible();
+      await expect(selected.locator('.tab-indicator')).toHaveCSS('background-color', 'rgb(67, 47, 100)');
+      expect((await selected.locator('.tab-label').boundingBox())?.width).toBeLessThanOrEqual(1);
+      await expect(page.getByRole('tab', { name: label })).toBeVisible();
     }
 
-    await page.locator('ion-tab-button', { hasText: 'Perfil' }).click();
+    // El perfil ya no es pestaña: se abre con el botón de hamburguesa del mapa.
+    await expect(page.locator('ion-tab-button')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Abrir menú de perfil' }).click();
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
@@ -142,11 +145,11 @@ test('valida el correo institucional y permite crear cuenta', async ({ page }) =
 
   await password.fill('Anahuac2026');
   await expect(strength).toHaveAttribute('aria-valuenow', '100');
-  await page.getByLabel('Confirmar contraseña').fill('Anahuac2025');
+  await page.getByLabel('Confirmar contraseña', { exact: true }).fill('Anahuac2025');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page.getByText('Las contraseñas no coinciden.')).toBeVisible();
 
-  await page.getByLabel('Confirmar contraseña').fill('Anahuac2026');
+  await page.getByLabel('Confirmar contraseña', { exact: true }).fill('Anahuac2026');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
   await expect(page).toHaveURL(/\/permiso-ubicacion$/);
 });

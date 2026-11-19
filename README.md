@@ -28,12 +28,23 @@ npx cap open android
 
 ## Mapa
 
-La imagen vive en `public/map/`, y `src/components/map/CampusMap.vue` es el único archivo que usa Leaflet.
-Para usar la ilustración final:
+El mapa usa mosaicos de OpenStreetMap con Leaflet; `src/components/map/CampusMap.vue` es el único archivo que
+usa Leaflet. El centro y los límites del campus salen del polígono de la universidad en OpenStreetMap
+(`src/services/campus.ts`), y la posición del usuario es la del GPS real.
 
-1. Reemplaza la imagen y actualiza `MAP_SIZE` en `src/services/map-calibration.ts`.
-2. Actualiza las coordenadas de `src/data/`, que están en píxeles de la imagen.
-3. Define `CAMPUS_CONTROL_POINTS` con tres puntos reales. Mientras sea `null`, la posición del usuario es simulada.
+- **Coordenadas de edificios y lugares** (`src/data/`): son aproximadas. OpenStreetMap tiene los edificios del
+  campus dibujados pero sin nombre, así que conservan la distribución del wireframe. Sustitúyelas por las
+  coordenadas medidas (en Google Maps o OpenStreetMap: clic derecho sobre el edificio).
+- **Mosaicos en producción**: el servidor público de OpenStreetMap solo es para desarrollo
+  ([política de uso](https://operations.osmfoundation.org/policies/tiles/)). Para publicar, crea un `.env` con
+  un proveedor como MapTiler, Stadia o CARTO:
+
+  ```bash
+  VITE_MAP_TILE_URL=https://proveedor.example/{z}/{x}/{y}.png?key=TU_CLAVE
+  VITE_MAP_TILE_ATTRIBUTION=© Proveedor © OpenStreetMap
+  ```
+
+La atribución de OpenStreetMap debe quedar visible en el mapa.
 
 ## Datos
 
