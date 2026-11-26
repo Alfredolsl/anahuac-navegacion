@@ -12,7 +12,7 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary' | 'tertiary';
+    variant?: 'primary' | 'secondary' | 'tertiary' | 'danger';
     size?: 'md' | 'sm';
     type?: 'button' | 'submit';
     disabled?: boolean;
@@ -45,6 +45,16 @@ withDefaults(
   color: var(--color-action-secondary);
   background: var(--color-surface);
   border-color: var(--color-action-secondary-border);
+}
+
+/* Destructivo ("Campus Reserva/Botón destructivo"): solo para acciones que no se deshacen. */
+.app-button--danger {
+  color: var(--color-on-action-primary);
+  background: var(--color-status-error);
+}
+
+.app-button--danger:active:not(:disabled) {
+  filter: brightness(0.9);
 }
 
 .app-button--tertiary {

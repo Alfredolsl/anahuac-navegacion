@@ -28,7 +28,7 @@
               :location="describePlaceLocation(space.place)"
               :availability="space.availability"
               @select="ionRouter.push(`/lugar/${space.place.id}`)"
-              @book="showBookingNotice(space.place.name)"
+              @book="ionRouter.push(`/reservar/${space.place.id}`)"
             />
           </template>
         </section>
@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonPage, onIonViewDidLeave, onIonViewWillEnter, toastController, useIonRouter } from '@ionic/vue';
+import { IonContent, IonPage, onIonViewDidLeave, onIonViewWillEnter, useIonRouter } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import AppSelect from '@/components/ui/AppSelect.vue';
@@ -86,15 +86,6 @@ const spaces = computed(() =>
 );
 
 const resultsLabel = computed(() => (spaces.value.length === 1 ? '1 resultado' : `${spaces.value.length} resultados`));
-
-async function showBookingNotice(name: string): Promise<void> {
-  const toast = await toastController.create({
-    message: `La reserva de espacios aún no está disponible (${name}).`,
-    duration: 2500,
-    position: 'top',
-  });
-  await toast.present();
-}
 
 onIonViewWillEnter(() => {
   now.value = new Date();

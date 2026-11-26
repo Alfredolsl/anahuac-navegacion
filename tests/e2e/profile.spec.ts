@@ -40,13 +40,14 @@ test('el botón de hamburguesa está arriba a la izquierda, con la brújula deba
   await expect(page.getByRole('tab', { name: 'Perfil' })).toHaveCount(0);
 });
 
-test('el menú muestra los datos del usuario y las 6 opciones, y se cierra con la ×', async ({ page }) => {
+test('el menú muestra los datos del usuario y las 7 opciones, y se cierra con la ×', async ({ page }) => {
   await openProfile(page);
 
   await expect(menu(page).getByText('Natalia Limón')).toBeVisible();
   await expect(menu(page).getByText('nlimon@anahuac.mx')).toBeVisible();
   await expect(menu(page).locator('.settings-row')).toHaveText([
     'Alertas de clases',
+    'Mis reservas',
     'Ver onboarding',
     'Estado de ubicación',
     'Edificio y pisos',

@@ -66,14 +66,15 @@ test('filtra por edificio y tipo de espacio', async ({ page }) => {
   await expect(page.getByLabel('Edificio').locator('option', { hasText: 'Cafetería' })).toHaveCount(0);
 });
 
-test('Agendar avisa que aún no hay reservas y la tarjeta abre el lugar', async ({ page }) => {
+test('Agendar abre la reserva del espacio y la tarjeta abre el lugar', async ({ page }) => {
   await openAvailability(page, MONDAY_3PM);
 
   await card(page, 'Salón de conferencias')
     .getByRole('button', { name: /Agendar/ })
     .click();
-  await expect(page.locator('ion-toast')).toContainText('La reserva de espacios aún no está disponible');
+  await expect(page).toHaveURL(/\/reservar\/salon-conferencias$/);
 
+  await page.goto('/tabs/disponibilidad');
   await card(page, 'Salón Sutton').locator('.space-card__main').click();
   await expect(page).toHaveURL(/\/lugar\/salon-sutton$/);
 });

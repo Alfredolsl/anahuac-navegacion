@@ -16,8 +16,8 @@ import type { ClassSession, Place, PlaceCategory, Weekday } from '@/types/domain
 /** Categorías de espacio que tienen horario de clases. */
 export const SCHEDULABLE_CATEGORIES: PlaceCategory[] = ['salon', 'laboratorio', 'taller'];
 
-const SLOTS = ['07:00', '08:30', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00'];
-const SLOT_MINUTES = 90;
+export const SLOTS = ['07:00', '08:30', '10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00'];
+export const SLOT_MINUTES = 90;
 
 const COURSES: Record<string, string[]> = {
   salon: [

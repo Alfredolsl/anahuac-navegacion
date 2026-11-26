@@ -60,7 +60,7 @@ const props = withDefaults(
     helper?: string;
     error?: string;
     autocomplete?: string;
-    inputmode?: 'text' | 'email';
+    inputmode?: 'text' | 'email' | 'numeric';
     multiline?: boolean;
     rows?: number;
     maxlength?: number;

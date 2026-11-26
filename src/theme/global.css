@@ -80,3 +80,18 @@ ion-toast.class-alert-toast::part(button) {
 ion-toast.class-alert-toast::part(button cancel) {
   color: var(--color-text-secondary);
 }
+
+/* Opciones de la foto de perfil: textos del sistema y "Quitar foto" en rojo de error. */
+ion-action-sheet.avatar-sheet {
+  --button-color: var(--color-text);
+  --color: var(--color-text-secondary);
+}
+
+ion-action-sheet.avatar-sheet .action-sheet-button {
+  font: var(--type-body-small-medium);
+  text-transform: none;
+}
+
+ion-action-sheet.avatar-sheet .action-sheet-destructive {
+  color: var(--color-status-error);
+}

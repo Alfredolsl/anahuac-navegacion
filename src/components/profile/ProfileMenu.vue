@@ -18,7 +18,7 @@
         </div>
 
         <div class="profile__user">
-          <div class="profile__avatar" aria-hidden="true"></div>
+          <ProfileAvatar :name="session.user?.name" />
           <div class="profile__identity">
             <p class="profile__name">{{ session.user?.name }}</p>
             <p class="t-caption">{{ session.user?.email }}</p>
@@ -27,6 +27,7 @@
 
         <nav class="profile__menu" aria-label="Opciones de perfil">
           <SettingsRow icon="bell" @click="go('/alertas')">Alertas de clases</SettingsRow>
+          <SettingsRow icon="calendar-check" @click="go('/reservas')">Mis reservas</SettingsRow>
           <SettingsRow icon="info" @click="go('/repaso-onboarding')">Ver onboarding</SettingsRow>
           <SettingsRow icon="locate-fixed" @click="openLocationStatus">Estado de ubicación</SettingsRow>
           <SettingsRow icon="building" @click="go('/edificios')">Edificio y pisos</SettingsRow>
@@ -44,6 +45,7 @@
 // Menú lateral de perfil (estilo Waze): se abre con el botón de hamburguesa del mapa principal.
 import { IonContent, IonMenu, menuController, toastController, useIonRouter } from '@ionic/vue';
 
+import ProfileAvatar from '@/components/profile/ProfileAvatar.vue';
 import AppButton from '@/components/ui/AppButton.vue';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import SettingsRow from '@/components/ui/SettingsRow.vue';
@@ -131,14 +133,6 @@ async function signOut(): Promise<void> {
   display: flex;
   gap: var(--space-16);
   align-items: center;
-}
-
-.profile__avatar {
-  flex: none;
-  width: 64px;
-  height: 64px;
-  background: var(--color-surface-placeholder);
-  border-radius: var(--radius-pill);
 }
 
 .profile__identity {

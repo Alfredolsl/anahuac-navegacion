@@ -53,6 +53,9 @@ const routes: RouteRecordRaw[] = [
   { path: '/alertas', component: () => import('@/views/alerts/AlertsPage.vue') },
   { path: '/edificios', component: () => import('@/views/place/BuildingsPage.vue') },
   { path: '/edificios/:id', component: () => import('@/views/place/BuildingPage.vue') },
+  { path: '/reservar/confirmada', component: () => import('@/views/reservation/BookingConfirmedPage.vue') },
+  { path: '/reservar/:id', component: () => import('@/views/reservation/BookingPage.vue') },
+  { path: '/reservas', component: () => import('@/views/reservation/MyReservationsPage.vue') },
   { path: '/reportar', component: () => import('@/views/report/ReportPage.vue') },
   { path: '/reportar/enviado', component: () => import('@/views/report/ReportSentPage.vue') },
 ];
