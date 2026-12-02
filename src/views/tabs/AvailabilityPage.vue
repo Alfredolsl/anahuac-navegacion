@@ -2,10 +2,7 @@
   <ion-page>
     <ion-content>
       <!-- Wireframe RF-12 y alta fidelidad "08 · Disponibilidad, en contexto". -->
-      <header class="availability__hero">
-        <h1 class="t-title availability__title">Disponibilidad</h1>
-        <p class="availability__subtitle">Encuentra un espacio en tu campus.</p>
-      </header>
+      <TabHeader title="Disponibilidad" subtitle="Encuentra un espacio en tu campus." />
 
       <div class="availability">
         <div class="availability__filters">
@@ -43,6 +40,7 @@ import { computed, ref } from 'vue';
 
 import AppSelect from '@/components/ui/AppSelect.vue';
 import SpaceCard from '@/components/ui/SpaceCard.vue';
+import TabHeader from '@/components/ui/TabHeader.vue';
 import { BUILDINGS } from '@/data/buildings.mock';
 import { isSchedulable, listSpaces } from '@/services/availability.service';
 import { describePlaceLocation } from '@/services/places.service';
@@ -97,24 +95,6 @@ void saved.hydrate();
 </script>
 
 <style scoped>
-.availability__hero {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  padding: calc(var(--space-32) + var(--safe-top)) var(--screen-gutter) var(--space-24);
-  color: var(--color-on-action-primary);
-  background: var(--color-action-primary);
-}
-
-.availability__title {
-  color: var(--color-on-action-primary);
-}
-
-.availability__subtitle {
-  margin: 0;
-  font: var(--type-body-small);
-}
-
 .availability {
   display: flex;
   flex-direction: column;

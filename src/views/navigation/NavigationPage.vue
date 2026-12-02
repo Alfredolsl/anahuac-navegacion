@@ -56,10 +56,17 @@
             </button>
             <p class="nav__time">{{ minutesLabel ?? 'Sin estimación' }}</p>
             <p class="nav__remaining">{{ remainingLabel }}</p>
-            <div v-if="sheetOpen" class="nav__actions">
-              <AppButton variant="secondary" @click="cancel">Cancelar</AppButton>
-              <AppButton @click="sheetOpen = false">Regresar al viaje</AppButton>
-            </div>
+            <!-- Las opciones crecen desde abajo y el panel sube con ellas, sin saltos. -->
+            <Transition name="nav-actions">
+              <div v-if="sheetOpen" class="nav__actions-wrap">
+                <div class="nav__actions-clip">
+                  <div class="nav__actions">
+                    <AppButton variant="secondary" @click="cancel">Cancelar</AppButton>
+                    <AppButton @click="sheetOpen = false">Regresar al viaje</AppButton>
+                  </div>
+                </div>
+              </div>
+            </Transition>
           </section>
         </template>
 
@@ -240,12 +247,51 @@ onIonViewWillEnter(() => location.refresh());
   color: var(--color-text-secondary);
 }
 
+.nav__actions-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  width: 100%;
+  /* Compensa el espacio entre filas del panel para que todo crezca desde cero. */
+  margin-top: calc(-1 * var(--space-4));
+}
+
+/* La fila de la cuadrícula es lo que se encoge; el relleno va dentro para que también se encoja. */
+.nav__actions-clip {
+  min-height: 0;
+}
+
+/* Solo se recorta mientras se anima, para no cortar el anillo de foco de los botones. */
+.nav-actions-enter-active .nav__actions-clip,
+.nav-actions-leave-active .nav__actions-clip {
+  overflow: hidden;
+}
+
 .nav__actions {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: var(--space-10);
-  width: 100%;
-  margin-top: var(--space-16);
+  padding-top: calc(var(--space-16) + var(--space-4));
+}
+
+.nav-actions-enter-active {
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.22s ease-out;
+}
+
+.nav-actions-leave-active {
+  transition:
+    grid-template-rows 0.2s ease-in,
+    transform 0.2s ease-in,
+    opacity 0.16s ease-in;
+}
+
+.nav-actions-enter-from,
+.nav-actions-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(24px);
 }
 
 .nav__missing {
@@ -255,6 +301,17 @@ onIonViewWillEnter(() => location.refresh());
 @media (prefers-reduced-motion: reduce) {
   .nav__icon {
     transition: none;
+  }
+
+  .nav-actions-enter-active,
+  .nav-actions-leave-active {
+    transition: opacity 0.15s linear;
+  }
+
+  .nav-actions-enter-from,
+  .nav-actions-leave-to {
+    grid-template-rows: 1fr;
+    transform: none;
   }
 }
 </style>

@@ -28,6 +28,27 @@ test('el plano del piso resalta el lugar que se abrió desde su detalle', async 
   await expect(screen.locator('.building__selection')).toContainText('Salón 132');
 });
 
+test('al seleccionar un espacio se dibuja la ruta interior con sus indicaciones', async ({ page }) => {
+  await enterApp(page, '/edificios/edificio-1?piso=2&lugar=salon-132');
+  const screen = visible(page);
+  await expect(screen.locator('.floor-plan__route')).toBeVisible();
+  const steps = screen.locator('.building__steps li');
+  await expect(steps).toHaveText([
+    'Entra por el acceso principal y sube por la escalera central al piso 2.',
+    'Camina hacia el oeste.',
+    'Salón 132 queda a tu derecha.',
+  ]);
+
+  // Prototipado se alcanza por el pasillo que lo une con el pasillo principal.
+  await screen.locator('[data-place="lab-prototipado"]').click();
+  await expect(steps.last()).toHaveText('Laboratorio de prototipado queda al frente.');
+
+  // Deseleccionar quita la ruta.
+  await screen.locator('[data-place="lab-prototipado"]').click();
+  await expect(screen.locator('.floor-plan__route')).toHaveCount(0);
+  await expect(screen.locator('.building__selection')).toHaveCount(0);
+});
+
 test('tocar un espacio del plano lo selecciona y abre su detalle', async ({ page }) => {
   await enterApp(page, '/edificios/edificio-1?piso=2');
   const screen = visible(page);

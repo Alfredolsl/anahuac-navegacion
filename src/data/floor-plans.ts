@@ -22,10 +22,24 @@ export interface PlanRoom {
   vertical?: boolean;
 }
 
+export type PlanPoint = [x: number, y: number];
+
+/**
+ * Red de pasillos por donde se camina dentro del piso (para la ruta interior). Las puertas de los cuartos
+ * no se capturan: se calculan donde el cuarto toca un pasillo (`kind: 'hall'`).
+ */
+export interface WalkGraph {
+  /** Nodo donde empieza la ruta en este piso: el acceso principal en PB, la escalera en los demás. */
+  start: string;
+  nodes: Record<string, PlanPoint>;
+  edges: [from: string, to: string][];
+}
+
 export interface FloorPlan {
   /** x, y, ancho y alto del área visible. */
   viewBox: [number, number, number, number];
   rooms: PlanRoom[];
+  walk?: WalkGraph;
 }
 
 const PLANTA_BAJA: FloorPlan = {
@@ -80,6 +94,28 @@ const PLANTA_BAJA: FloorPlan = {
     },
     { id: 'pb-vestibulo', kind: 'hall', x: 216, y: 465, w: 1152, h: 203 },
   ],
+  // Se supone el acceso principal al centro del muro sur del vestíbulo, y que al pasillo de CAE se llega
+  // rodeando la escalera por el oriente. Ajustar si el croquis dice otra cosa.
+  walk: {
+    start: 'acceso',
+    nodes: {
+      acceso: [790, 662],
+      centro: [790, 566],
+      oeste: [232, 566],
+      este: [1352, 566],
+      rodeo: [911, 566],
+      rodeoNorte: [911, 296],
+      cae: [680, 296],
+    },
+    edges: [
+      ['acceso', 'centro'],
+      ['centro', 'oeste'],
+      ['centro', 'rodeo'],
+      ['rodeo', 'este'],
+      ['rodeo', 'rodeoNorte'],
+      ['rodeoNorte', 'cae'],
+    ],
+  },
 };
 
 const PISO_1: FloorPlan = {
@@ -97,6 +133,15 @@ const PISO_1: FloorPlan = {
     { id: 'p1-este-2', kind: 'other', x: 1412, y: 525, w: 116, h: 140 },
     { id: 'p1-pasillo', kind: 'hall', x: 205, y: 460, w: 1205, h: 205 },
   ],
+  walk: {
+    start: 'escalera',
+    nodes: { escalera: [803, 462], centro: [803, 530], oeste: [222, 530], este: [1393, 530] },
+    edges: [
+      ['escalera', 'centro'],
+      ['centro', 'oeste'],
+      ['centro', 'este'],
+    ],
+  },
 };
 
 const PISO_2: FloorPlan = {
@@ -113,7 +158,9 @@ const PISO_2: FloorPlan = {
       placeId: 'lab-prototipado',
       label: 'Prototipado',
     },
-    { id: 'p2-salon-oeste', kind: 'space', x: 70, y: 403, w: 133, h: 150, label: 'Salón' },
+    // Entre Prototipado y Modas no hay salón: un pasillo une Prototipado con el pasillo principal.
+    { id: 'p2-oeste-muro', kind: 'other', x: 70, y: 403, w: 73, h: 150 },
+    { id: 'p2-pasillo-prototipado', kind: 'hall', x: 143, y: 403, w: 60, h: 150 },
     { id: 'p2-modas', kind: 'space', x: 70, y: 553, w: 133, h: 127, placeId: 'lab-modas', label: 'Modas' },
     {
       id: 'p2-gesell',
@@ -137,6 +184,24 @@ const PISO_2: FloorPlan = {
     { id: 'p2-salon-este-3', kind: 'space', x: 1408, y: 532, w: 116, h: 148, label: 'Salón' },
     { id: 'p2-pasillo', kind: 'hall', x: 205, y: 470, w: 1200, h: 210 },
   ],
+  walk: {
+    start: 'escalera',
+    nodes: {
+      escalera: [801, 471],
+      centro: [801, 540],
+      oeste: [222, 540],
+      este: [1388, 540],
+      prototipado: [173, 540],
+      prototipadoNorte: [173, 418],
+    },
+    edges: [
+      ['escalera', 'centro'],
+      ['centro', 'oeste'],
+      ['centro', 'este'],
+      ['oeste', 'prototipado'],
+      ['prototipado', 'prototipadoNorte'],
+    ],
+  },
 };
 
 /** Planos por edificio y piso ('PB', '1', '2'…). Por ahora solo el Edificio 1. */

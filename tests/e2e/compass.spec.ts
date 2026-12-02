@@ -27,7 +27,7 @@ test('la brújula está arriba a la izquierda, con el norte naranja y sin sombra
 
   await expect(compass).toHaveCSS('box-shadow', 'none');
   await expect(compass).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(compass.locator('.compass__north')).toHaveCSS('fill', 'rgb(241, 93, 34)');
+  await expect(compass.locator('.compass__north')).toHaveCSS('fill', 'rgb(249, 87, 4)');
 });
 
 test('tocar la brújula regresa el mapa a la vista del campus', async ({ page }) => {

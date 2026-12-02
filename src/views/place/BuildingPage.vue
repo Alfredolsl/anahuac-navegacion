@@ -47,16 +47,27 @@
               :places="saved.places"
               :selected-place-id="selectedPlaceId"
               :label="`Plano de ${floorLabel} de ${building.name}`"
+              :route="indoor"
               @select="(id) => (selectedPlaceId = selectedPlaceId === id ? null : id)"
             />
             <div v-if="selectedPlace" class="building__selection" role="status">
-              <div class="building__selection-text">
-                <p class="building__selection-name">{{ selectedPlace.name }}</p>
-                <p class="t-caption">{{ CATEGORY_LABELS[selectedPlace.category] }}</p>
+              <div class="building__selection-head">
+                <div class="building__selection-text">
+                  <p class="building__selection-name">{{ selectedPlace.name }}</p>
+                  <p class="t-caption">{{ CATEGORY_LABELS[selectedPlace.category] }}</p>
+                </div>
+                <AppButton size="sm" variant="secondary" @click="ionRouter.push(`/lugar/${selectedPlace.id}`)">
+                  Ver detalle
+                </AppButton>
               </div>
-              <AppButton size="sm" variant="secondary" @click="ionRouter.push(`/lugar/${selectedPlace.id}`)">
-                Ver detalle
-              </AppButton>
+              <div class="building__route">
+                <p class="building__route-title">Cómo llegar dentro del edificio</p>
+                <ol v-if="indoor" class="building__steps">
+                  <li v-for="step in indoor.steps" :key="step">{{ step }}</li>
+                </ol>
+                <p v-else class="t-caption">La ruta interior a este espacio está por confirmar.</p>
+                <p v-if="indoor" class="t-caption">El norte está arriba del plano.</p>
+              </div>
             </div>
           </section>
 
@@ -92,6 +103,7 @@ import AppIcon from '@/components/ui/AppIcon.vue';
 import FilterChip from '@/components/ui/FilterChip.vue';
 import PlaceRow from '@/components/ui/PlaceRow.vue';
 import { floorPlanFor } from '@/data/floor-plans';
+import { indoorRoute } from '@/services/indoor-route.service';
 import {
   CATEGORY_LABELS,
   distanceTo,
@@ -123,6 +135,12 @@ const selectedPlaceId = ref<string | null>(typeof route.query.lugar === 'string'
 const plan = computed(() => (building ? floorPlanFor(building.id, selectedFloor.value) : null));
 const selectedPlace = computed(() =>
   saved.places.find((p) => p.id === selectedPlaceId.value && (p.floor ?? 'PB') === selectedFloor.value),
+);
+/** Ruta del acceso (o la escalera) a la puerta del espacio seleccionado. */
+const indoor = computed(() =>
+  plan.value && selectedPlace.value
+    ? indoorRoute(plan.value, selectedFloor.value, selectedPlace.value.id, selectedPlace.value.name)
+    : null,
 );
 
 function selectFloor(floor: string): void {
@@ -223,11 +241,46 @@ onIonViewWillEnter(() => location.refresh());
 
 .building__selection {
   display: flex;
+  flex-direction: column;
   gap: var(--space-12);
-  align-items: center;
   padding: var(--space-12) var(--space-16);
   background: var(--color-surface-subtle);
   border-radius: var(--radius-card);
+}
+
+.building__selection-head {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.building__route {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-border);
+}
+
+.building__route-title {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--color-text);
+}
+
+.building__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-left: var(--space-24);
+  margin: 0;
+  font: var(--type-body);
+  color: var(--color-text);
+}
+
+.building__steps li::marker {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent);
 }
 
 .building__selection-text {

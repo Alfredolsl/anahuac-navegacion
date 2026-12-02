@@ -55,6 +55,14 @@
           {{ labelOf(room) }}
         </text>
       </g>
+
+      <!-- Ruta interior hasta la puerta del espacio seleccionado. -->
+      <g v-if="route" class="floor-plan__route" aria-hidden="true">
+        <polyline class="floor-plan__route-casing" :points="routePoints" />
+        <polyline class="floor-plan__route-line" :points="routePoints" />
+        <circle class="floor-plan__route-start" :cx="route.points[0][0]" :cy="route.points[0][1]" r="14" />
+        <circle class="floor-plan__route-door" :cx="route.door[0]" :cy="route.door[1]" r="11" />
+      </g>
     </svg>
   </div>
 </template>
@@ -64,6 +72,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 
 import type { FloorPlan, PlanRoom } from '@/data/floor-plans';
+import type { IndoorRoute } from '@/services/indoor-route.service';
 import type { Place } from '@/types/domain';
 
 const props = defineProps<{
@@ -71,6 +80,7 @@ const props = defineProps<{
   places: Place[];
   selectedPlaceId: string | null;
   label: string;
+  route?: IndoorRoute | null;
 }>();
 const emit = defineEmits<{ select: [placeId: string] }>();
 
@@ -78,6 +88,7 @@ const emit = defineEmits<{ select: [placeId: string] }>();
 const HEIGHT = 300;
 const scroller = ref<HTMLElement>();
 
+const routePoints = computed(() => props.route?.points.map((p) => p.join(',')).join(' ') ?? '');
 const svgWidth = computed(() => Math.round((props.plan.viewBox[2] / props.plan.viewBox[3]) * HEIGHT));
 
 function placeName(room: PlanRoom): string {
@@ -121,18 +132,21 @@ function interactiveAttrs(room: PlanRoom): Record<string, string | boolean> {
   };
 }
 
-/** Centra el espacio seleccionado en la franja visible. */
+/** Centra el espacio seleccionado (y, si cabe, el inicio de su ruta) en la franja visible. */
 function scrollToSelected(): void {
   const room = props.plan.rooms.find((r) => r.placeId && r.placeId === props.selectedPlaceId);
   if (!room || !scroller.value) return;
   const scale = HEIGHT / props.plan.viewBox[3];
-  const center = (room.x + room.w / 2 - props.plan.viewBox[0]) * scale;
+  let middle = room.x + room.w / 2;
+  const start = props.route?.points[0];
+  if (start && Math.abs(start[0] - middle) * scale < scroller.value.clientWidth - 48) middle = (start[0] + middle) / 2;
+  const center = (middle - props.plan.viewBox[0]) * scale;
   scroller.value.scrollLeft = Math.max(0, center - scroller.value.clientWidth / 2);
 }
 
 onMounted(() => void nextTick(scrollToSelected));
 watch(
-  () => [props.selectedPlaceId, props.plan],
+  () => [props.selectedPlaceId, props.plan, props.route],
   () => void nextTick(scrollToSelected),
 );
 </script>
@@ -211,5 +225,50 @@ watch(
 
 .floor-plan__group--selected .floor-plan__label {
   fill: var(--color-on-action-primary);
+}
+.floor-plan__route {
+  pointer-events: none;
+}
+
+.floor-plan__route polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.floor-plan__route-casing {
+  stroke: var(--color-surface);
+  stroke-width: 18;
+}
+
+.floor-plan__route-line {
+  stroke: var(--color-accent);
+  stroke-width: 9;
+  stroke-dasharray: 2 18;
+  animation: floor-plan-march 0.9s linear infinite;
+}
+
+.floor-plan__route-start {
+  fill: var(--color-surface);
+  stroke: var(--color-accent);
+  stroke-width: 7;
+}
+
+.floor-plan__route-door {
+  fill: var(--color-accent);
+  stroke: var(--color-surface);
+  stroke-width: 5;
+}
+
+@keyframes floor-plan-march {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor-plan__route-line {
+    animation: none;
+  }
 }
 </style>

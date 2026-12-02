@@ -42,7 +42,7 @@
 | Rol | Token primitivo | Valor | Uso |
 | --- | --- | --- | --- |
 | Primario | `--palette-primary` | `#432F64` (púrpura) | Acciones, orientación, selección |
-| Secundario | `--palette-secondary` | `#F15D22` (naranja) | Énfasis: pines, ruta, ubicación. Nunca para estados |
+| Secundario | `--palette-secondary` | `#F95704` (naranja, el mismo del logo) | Énfasis: pines, ruta, ubicación. Nunca para estados |
 | Acento | `--palette-accent` | `#6B3F23` (marrón) | Detalles de marca |
 | Púrpuras claros | `--palette-purple-100/200/300` | `#CDB9EF` `#B99EE8` `#9267DC` | Superficies de marca suaves |
 | Neutros | `--neutral-0 … 900` | `#FFFFFF` → `#1D1725` | Grises con tinte púrpura |
@@ -71,7 +71,7 @@
 | Detalle de lugar | `/lugar/:id` | Distancia real, destacar, "Ir", reservar y ver el edificio |
 | Cerca de mí | `/cerca` | Lugares ordenados por distancia GPS, con filtros por tipo |
 | Navegación activa / Llegada | `/navegacion`, `/llegada` | Guía en línea recta con rumbo y distancia; llegas a 15 m del destino |
-| Edificios y pisos | `/edificios`, `/edificios/:id?piso=2&lugar=salon-132` | Pisos, lista de espacios y **plano interactivo por piso** (por ahora Edificio 1) |
+| Edificios y pisos | `/edificios`, `/edificios/:id?piso=2&lugar=salon-132` | Pisos, lista de espacios y **plano interactivo por piso** con **ruta interior** e indicaciones paso a paso al espacio seleccionado (por ahora Edificio 1) |
 | Disponibilidad | `/tabs/disponibilidad` | Libre u ocupado en este momento, según el horario simulado (hora de Cancún) |
 | Reservas | `/reservar/:id`, `/reservar/confirmada`, `/reservas` | Bloques de 90 min, hasta 2 seguidos, 7 días adelante y máximo 2 reservas activas |
 | Destacados | `/tabs/destacados` | Lugares marcados con estrella |
@@ -104,7 +104,7 @@ src/
 ├── components/
 │   ├── ui/                 Sistema de diseño: AppButton, AppTextField, AppIcon, BrandLogo, PlaceRow, BottomSheet…
 │   ├── map/                CampusMap (el único archivo que usa Leaflet) y MapCompass
-│   ├── place/FloorPlan.vue Plano SVG de un piso: espacios tocables y resaltado
+│   ├── place/FloorPlan.vue Plano SVG de un piso: espacios tocables, resaltado y trazo de la ruta interior
 │   └── profile/            Menú lateral y foto de perfil
 ├── stores/                 Pinia: session, location, savedPlaces, trip, reservations, alerts, avatar
 ├── services/               Lógica sin UI (testeable): places, availability, navigation, reservation…
@@ -127,7 +127,7 @@ android/                    Proyecto nativo de Capacitor
 | --- | --- |
 | `buildings.mock.ts` | Edificios con sus pisos (`'PB'`, `'1'`, `'2'`…) y coordenadas; `geo: null` si falta confirmarlas |
 | `places.mock.ts` | Lugares: `id`, `name`, `category` (`salon`, `oficina`, `comida`, `bano`, `taller`, `laboratorio`, `servicio`), `buildingId`, `floor` (`null` = planta baja) y `geo`. Incluye el directorio real del Edificio 1 |
-| `floor-plans.ts` | Planos por edificio y piso, redibujados de los croquis. Cada cuarto es un rectángulo; `placeId` lo enlaza a un lugar |
+| `floor-plans.ts` | Planos por edificio y piso, redibujados de los croquis. Cada cuarto es un rectángulo; `placeId` lo enlaza a un lugar. `walk` es la red de pasillos (nodos y tramos) que usa la ruta interior |
 | `schedule.mock.ts` | Horario semanal de clases por espacio; de aquí sale la disponibilidad |
 | `student-schedule.mock.ts` | Horario del estudiante para las alertas |
 | `onboarding.ts`, `support.ts` | Textos del onboarding y de Ayuda |
@@ -157,7 +157,10 @@ Las claves son `anahuac.session`, `anahuac.savedPlaces`, `anahuac.trip`, `anahua
   agrega sus clases en `schedule.mock.ts`; un test verifica que todo espacio con horario tenga clases.
 - **Agregar el plano de otro edificio:** en `floor-plans.ts`, crea un `FloorPlan` por piso (`viewBox` y
   cuartos con `x, y, w, h`, `kind` y `placeId`) y regístralo en `FLOOR_PLANS['<buildingId>']`. La pantalla
-  del edificio lo muestra sola.
+  del edificio lo muestra sola. Para tener ruta interior agrega `walk`: nodos sobre el eje de los pasillos,
+  sus tramos (horizontales o verticales) y `start` (el acceso en PB, la escalera en pisos altos). Las
+  puertas no se capturan: `indoor-route.service.ts` las pone donde un cuarto toca un cuarto `kind: 'hall'`;
+  un espacio que no toca ningún pasillo muestra "ruta por confirmar". El norte está arriba del plano.
 - **Conectar un backend:** reemplaza las funciones de `src/services/*.ts`; las pantallas y stores no cambian.
   Los puntos marcados son `auth.service.ts` (iniciar sesión con Microsoft Entra ID), `submitReport` y las
   reservas.

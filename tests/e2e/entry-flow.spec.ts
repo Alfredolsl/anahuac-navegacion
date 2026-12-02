@@ -168,9 +168,9 @@ test('aplica la identidad de marca', async ({ page }) => {
   await expect(title).toHaveCSS('font-size', '28px');
   expect(await page.evaluate(() => document.fonts.check('600 28px "Zilla Slab"'))).toBe(true);
 
-  // Campus · Sistema visual 1.0: naranja #F15D22 para pines, rojo #B32634 para errores.
+  // Campus · Sistema visual 1.0: naranja #F95704 para pines, rojo #B32634 para errores.
   await page.goto('/dev/componentes');
-  await expect(page.locator('.pin-icon').first()).toHaveCSS('background-color', 'rgb(241, 93, 34)');
+  await expect(page.locator('.pin-icon').first()).toHaveCSS('background-color', 'rgb(249, 87, 4)');
   await expect(page.locator('.field__input--invalid')).toHaveCSS('border-top-color', 'rgb(179, 38, 52)');
   await expect(page.locator('.field__message--error')).toHaveCSS('color', 'rgb(179, 38, 52)');
 });

@@ -23,38 +23,44 @@
           Cerca de mí
         </button>
 
-        <AppCard
-          v-if="selectedBuilding"
-          class="map-overlay__selection"
-          eyebrow="Edificio"
-          :title="selectedBuilding.name"
-        >
-          <button class="map-overlay__close" type="button" aria-label="Cerrar" @click="clearSelection">
-            <AppIcon name="x" :size="20" />
-          </button>
-          <div class="map-overlay__list">
-            <PlaceRow
-              v-for="place in buildingPlaces"
-              :key="place.id"
-              :name="place.name"
-              :detail="describeFloor(place)"
-              @select="ionRouter.push(`/lugar/${place.id}`)"
-            />
+        <!-- El panel sube desde abajo y empuja con suavidad a "Cerca de mí". -->
+        <Transition name="map-sheet" mode="out-in">
+          <div v-if="selectedBuilding" :key="selectedBuilding.id" class="map-sheet">
+            <AppCard class="map-overlay__selection" eyebrow="Edificio" :title="selectedBuilding.name">
+              <button class="map-overlay__close" type="button" aria-label="Cerrar" @click="clearSelection">
+                <AppIcon name="x" :size="20" />
+              </button>
+              <div class="map-overlay__list">
+                <PlaceRow
+                  v-for="place in buildingPlaces"
+                  :key="place.id"
+                  :name="place.name"
+                  :detail="describeFloor(place)"
+                  @select="ionRouter.push(`/lugar/${place.id}`)"
+                />
+              </div>
+              <button
+                class="map-overlay__link"
+                type="button"
+                @click="ionRouter.push(`/edificios/${selectedBuilding.id}`)"
+              >
+                Ver edificio y pisos
+                <AppIcon name="chevron-right" :size="16" />
+              </button>
+            </AppCard>
           </div>
-          <button class="map-overlay__link" type="button" @click="ionRouter.push(`/edificios/${selectedBuilding.id}`)">
-            Ver edificio y pisos
-            <AppIcon name="chevron-right" :size="16" />
-          </button>
-        </AppCard>
 
-        <AppCard v-else-if="trip.pending" :eyebrow="tripEyebrow" :title="`¿Aún vas a ${trip.pending.destinationName}?`">
-          <div class="map-overlay__trip-actions">
-            <AppButton variant="secondary" @click="trip.dismissPending">No</AppButton>
-            <AppButton @click="ionRouter.push(`/navegacion?destino=${trip.pending.destinationId}`)">
-              Continuar viaje
-            </AppButton>
+          <div v-else-if="trip.pending" key="trip" class="map-sheet">
+            <AppCard :eyebrow="tripEyebrow" :title="`¿Aún vas a ${trip.pending.destinationName}?`">
+              <div class="map-overlay__trip-actions">
+                <AppButton variant="secondary" @click="trip.dismissPending">No</AppButton>
+                <AppButton @click="ionRouter.push(`/navegacion?destino=${trip.pending.destinationId}`)">
+                  Continuar viaje
+                </AppButton>
+              </div>
+            </AppCard>
           </div>
-        </AppCard>
+        </Transition>
 
         <SearchTrigger @click="ionRouter.push('/buscar')" />
       </div>
@@ -195,6 +201,52 @@ onIonViewWillEnter(() => {
 
 .map-overlay__selection {
   position: relative;
+}
+
+.map-sheet {
+  display: grid;
+  grid-template-rows: 1fr;
+  width: 100%;
+}
+
+/* Lo que se encoge es la fila de la cuadrícula; el panel completo (con su relleno) cabe en ella. */
+.map-sheet > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.map-sheet-enter-active {
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.22s ease-out;
+}
+
+.map-sheet-leave-active {
+  transition:
+    grid-template-rows 0.2s ease-in,
+    transform 0.2s ease-in,
+    opacity 0.16s ease-in;
+}
+
+.map-sheet-enter-from,
+.map-sheet-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(32px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-sheet-enter-active,
+  .map-sheet-leave-active {
+    transition: opacity 0.15s linear;
+  }
+
+  .map-sheet-enter-from,
+  .map-sheet-leave-to {
+    grid-template-rows: 1fr;
+    transform: none;
+  }
 }
 
 .map-overlay__close {
