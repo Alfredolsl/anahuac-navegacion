@@ -7,7 +7,9 @@
         </div>
 
         <div class="onboarding__main">
-          <div class="onboarding__image t-body">Mapa del campus</div>
+          <div class="onboarding__image" aria-hidden="true">
+            <span class="onboarding__badge"><AppIcon :name="current.icon" :size="72" /></span>
+          </div>
           <div class="onboarding__copy">
             <h1 class="t-title">{{ current.title }}</h1>
             <p class="t-body">{{ current.description }}</p>
@@ -39,6 +41,7 @@ import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import AppButton from '@/components/ui/AppButton.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { ONBOARDING_STEPS } from '@/data/onboarding';
 import { useSessionStore } from '@/stores/session';
 
@@ -92,8 +95,20 @@ function next(): void {
   width: 100%;
   max-height: 40dvh;
   aspect-ratio: 354 / 350;
-  background: var(--color-surface-placeholder);
+  background: var(--color-action-primary);
   border-radius: var(--radius-card);
+}
+
+.onboarding__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160px;
+  height: 160px;
+  color: var(--color-action-primary);
+  background: var(--color-surface);
+  border: 10px solid var(--color-accent);
+  border-radius: var(--radius-pill);
 }
 
 .onboarding__copy {

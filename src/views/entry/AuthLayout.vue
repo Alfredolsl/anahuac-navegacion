@@ -4,7 +4,8 @@
       <form class="screen auth" novalidate @submit.prevent="emit('submit')">
         <h1 class="t-title">{{ title }}</h1>
         <div class="auth__brand">
-          <div class="auth__logo" aria-hidden="true"></div>
+          <BrandLogo :size="96" />
+          <p class="auth__name">Anáhuac Navegación</p>
           <p v-if="subtitle" class="t-caption">{{ subtitle }}</p>
         </div>
         <div class="auth__fields">
@@ -23,6 +24,7 @@
 import { IonContent, IonPage } from '@ionic/vue';
 
 import AppButton from '@/components/ui/AppButton.vue';
+import BrandLogo from '@/components/ui/BrandLogo.vue';
 
 defineProps<{ title: string; subtitle?: string; submitLabel: string }>();
 const emit = defineEmits<{ submit: [] }>();
@@ -40,11 +42,9 @@ const emit = defineEmits<{ submit: [] }>();
   align-items: center;
 }
 
-.auth__logo {
-  width: 96px;
-  height: 96px;
-  background: var(--color-surface-placeholder);
-  border-radius: var(--radius-card);
+.auth__name {
+  font: var(--type-h6);
+  color: var(--color-action-primary);
 }
 
 .auth__fields {

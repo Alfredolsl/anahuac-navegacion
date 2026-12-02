@@ -1,0 +1,17 @@
+{
+  "name": "Anáhuac Navegación",
+  "short_name": "Anáhuac Nav",
+  "description": "Encuentra salones, oficinas y servicios del campus Anáhuac Cancún y llega paso a paso.",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf9fc",
+  "theme_color": "#432f64",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
