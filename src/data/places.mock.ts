@@ -43,7 +43,7 @@ export const PLACES: Place[] = [
     name: 'Laboratorio de Cerámica',
     category: 'laboratorio',
     buildingId: 'edificio-1',
-    floor: '1',
+    floor: '2',
     geo: { lat: 21.062449, lng: -86.844392 },
   },
   {
@@ -139,7 +139,7 @@ export const PLACES: Place[] = [
     name: 'Laboratorio de Joyería',
     category: 'laboratorio',
     buildingId: 'edificio-1',
-    floor: '2',
+    floor: '1',
     geo: { lat: 21.062415, lng: -86.844136 },
   },
   {
@@ -181,6 +181,31 @@ export const PLACES: Place[] = [
     buildingId: 'edificio-1',
     floor: '2',
     geo: { lat: 21.062372, lng: -86.843807 },
+  },
+  // Espacios que aparecen en los croquis del Edificio 1.
+  {
+    id: 'cae',
+    name: 'CAE',
+    category: 'oficina',
+    buildingId: 'edificio-1',
+    floor: null,
+    geo: { lat: 21.062424, lng: -86.844202 },
+  },
+  {
+    id: 'lab-prototipado',
+    name: 'Laboratorio de prototipado',
+    category: 'laboratorio',
+    buildingId: 'edificio-1',
+    floor: '2',
+    geo: { lat: 21.062449, lng: -86.844397 },
+  },
+  {
+    id: 'lab-modas',
+    name: 'Laboratorio de modas',
+    category: 'laboratorio',
+    buildingId: 'edificio-1',
+    floor: '2',
+    geo: { lat: 21.062449, lng: -86.844397 },
   },
   {
     id: 'cafeteria',

@@ -39,9 +39,10 @@ describe('places.service', () => {
 
   test('lista los lugares de un edificio por piso y nombre', () => {
     const names = placesInBuilding(PLACES, 'edificio-1').map(({ name }) => name);
-    expect(names).toHaveLength(22);
-    expect(names.slice(0, 4)).toEqual([
+    expect(names).toHaveLength(25);
+    expect(names.slice(0, 5)).toEqual([
       'Atención preuniversitaria',
+      'CAE',
       'Clínica de fisioterapia',
       'Sala de juicios orales',
       'Salón Sutton',
@@ -56,16 +57,18 @@ describe('places.service', () => {
 
   test('filtra los espacios de un piso, con PB para los lugares sin piso', () => {
     const names = (building: string, floor: string) => placesOnFloor(PLACES, building, floor).map(({ name }) => name);
-    expect(names('edificio-1', '1').slice(-3)).toEqual([
-      'Salón 122',
-      'Escuela Internacional de Gobierno y Estudios Globales',
-      'Escuela Internacional de Comunicación y Entretenimiento',
-    ]);
+    // Según los croquis: Joyería en el piso 1 y Cerámica en el 2.
+    expect(names('edificio-1', '1')).toContain('Laboratorio de Joyería');
+    expect(names('edificio-1', '1')).not.toContain('Laboratorio de Cerámica');
+    expect(names('edificio-1', '2')).toEqual(
+      expect.arrayContaining(['Laboratorio de Cerámica', 'Laboratorio de modas']),
+    );
     expect(names('edificio-1', 'PB')).toEqual([
       'Clínica de fisioterapia',
       'Sala de juicios orales',
       'Salón Sutton',
       'Atención preuniversitaria',
+      'CAE',
     ]);
     expect(names('cafeteria', 'PB')).toEqual(['Cafetería', 'Starbucks']);
     expect(names('edificio-1', '9')).toEqual([]);

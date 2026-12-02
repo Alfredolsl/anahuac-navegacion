@@ -29,7 +29,7 @@ test('muestra los espacios con su estado como en el wireframe', async ({ page })
 
   await expect(page.getByRole('heading', { level: 1, name: 'Disponibilidad' })).toBeVisible();
   await expect(page.getByText('Encuentra un espacio en tu campus.')).toBeVisible();
-  await expect(page.getByText('25 resultados')).toBeVisible();
+  await expect(page.getByText('27 resultados')).toBeVisible();
 
   await expect(card(page, 'Salón Sutton')).toContainText('Ocupado');
   await expect(card(page, 'Salón Sutton')).toContainText('Hasta las 7 pm');
@@ -55,7 +55,9 @@ test('filtra por edificio y tipo de espacio', async ({ page }) => {
   await expect(page.locator('.space-card__name')).toHaveText([
     'Laboratorio de Cerámica',
     'Laboratorio de Joyería',
+    'Laboratorio de modas',
     'Laboratorio de música',
+    'Laboratorio de prototipado',
   ]);
 
   await page.getByLabel('Edificio').selectOption({ label: 'Edificio 4' });
@@ -81,7 +83,7 @@ test('Agendar abre la reserva del espacio y la tarjeta abre el lugar', async ({ 
 
 test('en domingo todos los espacios están disponibles', async ({ page }) => {
   await openAvailability(page, SUNDAY_NOON);
-  await expect(page.getByText('25 resultados')).toBeVisible();
+  await expect(page.getByText('27 resultados')).toBeVisible();
   await expect(page.locator('.space-card--occupied')).toHaveCount(0);
-  await expect(page.locator('.space-card--available')).toHaveCount(25);
+  await expect(page.locator('.space-card--available')).toHaveCount(27);
 });

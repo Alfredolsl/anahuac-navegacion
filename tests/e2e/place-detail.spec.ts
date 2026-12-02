@@ -55,7 +55,7 @@ test('"Ver edificio y pisos" abre el piso del lugar y lista sus espacios', async
   await enterApp(page, '/lugar/salon-132');
   await visible(page).getByRole('button', { name: 'Ver edificio y pisos' }).click();
 
-  await expect(page).toHaveURL(/\/edificios\/edificio-1\?piso=2$/);
+  await expect(page).toHaveURL(/\/edificios\/edificio-1\?piso=2&lugar=salon-132$/);
   const screen = visible(page);
   await expect(screen.getByRole('heading', { level: 1, name: 'Edificio 1' })).toBeVisible();
   await expect(screen.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -66,20 +66,23 @@ test('"Ver edificio y pisos" abre el piso del lugar y lista sus espacios', async
     'Escuela Internacional de Biotecnología',
     'Escuela Internacional de Ingeniería',
     'Escuela Internacional de Psicología',
-    'Laboratorio de Joyería',
+    'Laboratorio de Cerámica',
+    'Laboratorio de modas',
+    'Laboratorio de prototipado',
     'Salón 131',
     'Salón 132',
     'Salón 133',
     'Salón 135',
     'Salón 136',
   ]);
-  await expect(screen.locator('.place-row__main .place-row__detail')).toHaveCount(10);
+  await expect(screen.locator('.place-row__main .place-row__detail')).toHaveCount(12);
   await expect(screen.getByRole('button', { name: '3', exact: true })).toHaveCount(0);
 
   await screen.getByRole('button', { name: 'PB', exact: true }).click();
   await expect(screen.getByRole('heading', { name: 'Espacios en planta baja' })).toBeVisible();
   await expect(screen.locator('.place-row__name')).toHaveText([
     'Atención preuniversitaria',
+    'CAE',
     'Clínica de fisioterapia',
     'Sala de juicios orales',
     'Salón Sutton',
@@ -120,7 +123,7 @@ test('las insignias de edificio listan sus lugares y enlazan a sus pisos', async
 
 test('solo los edificios con ubicación confirmada aparecen en el mapa', async ({ page }) => {
   await enterApp(page, '/tabs/mapa');
-  await expect(page.getByRole('button', { name: 'Edificio 1: 22 lugares' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edificio 1: 25 lugares' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cafetería: 2 lugares' })).toBeVisible();
   await expect(page.locator('.campus-map__building')).toHaveCount(5);
 });

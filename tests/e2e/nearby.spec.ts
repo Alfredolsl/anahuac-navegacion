@@ -49,7 +49,9 @@ test('los filtros muestran solo ese tipo de lugar', async ({ page }) => {
   await expect(panel(page).locator('.place-row__name')).toHaveText([
     'Laboratorio de Cerámica',
     'Laboratorio de Joyería',
+    'Laboratorio de modas',
     'Laboratorio de música',
+    'Laboratorio de prototipado',
   ]);
 });
 

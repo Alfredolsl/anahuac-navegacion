@@ -31,10 +31,32 @@
                 v-for="floor in building.floors"
                 :key="floor"
                 :selected="floor === selectedFloor"
-                @click="selectedFloor = floor"
+                @click="selectFloor(floor)"
               >
                 {{ floor }}
               </FilterChip>
+            </div>
+          </section>
+
+          <!-- Plano del piso (por ahora, Edificio 1). -->
+          <section v-if="plan" class="building__section" aria-labelledby="building-plan">
+            <h2 id="building-plan" class="building__subtitle">Plano de {{ floorLabel }}</h2>
+            <p class="t-caption">Desliza para ver todo el piso · Toca un espacio para ubicarlo</p>
+            <FloorPlan
+              :plan="plan"
+              :places="saved.places"
+              :selected-place-id="selectedPlaceId"
+              :label="`Plano de ${floorLabel} de ${building.name}`"
+              @select="(id) => (selectedPlaceId = selectedPlaceId === id ? null : id)"
+            />
+            <div v-if="selectedPlace" class="building__selection" role="status">
+              <div class="building__selection-text">
+                <p class="building__selection-name">{{ selectedPlace.name }}</p>
+                <p class="t-caption">{{ CATEGORY_LABELS[selectedPlace.category] }}</p>
+              </div>
+              <AppButton size="sm" variant="secondary" @click="ionRouter.push(`/lugar/${selectedPlace.id}`)">
+                Ver detalle
+              </AppButton>
             </div>
           </section>
 
@@ -64,9 +86,12 @@ import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
 import CampusMap, { type PlaceMarker } from '@/components/map/CampusMap.vue';
+import FloorPlan from '@/components/place/FloorPlan.vue';
+import AppButton from '@/components/ui/AppButton.vue';
 import AppIcon from '@/components/ui/AppIcon.vue';
 import FilterChip from '@/components/ui/FilterChip.vue';
 import PlaceRow from '@/components/ui/PlaceRow.vue';
+import { floorPlanFor } from '@/data/floor-plans';
 import {
   CATEGORY_LABELS,
   distanceTo,
@@ -93,6 +118,17 @@ function initialFloor(): string {
 }
 
 const selectedFloor = ref(initialFloor());
+/** Espacio resaltado en el plano: el que pide el enlace (?lugar=) o el que se toca. */
+const selectedPlaceId = ref<string | null>(typeof route.query.lugar === 'string' ? route.query.lugar : null);
+const plan = computed(() => (building ? floorPlanFor(building.id, selectedFloor.value) : null));
+const selectedPlace = computed(() =>
+  saved.places.find((p) => p.id === selectedPlaceId.value && (p.floor ?? 'PB') === selectedFloor.value),
+);
+
+function selectFloor(floor: string): void {
+  selectedFloor.value = floor;
+  selectedPlaceId.value = null;
+}
 const floorLabel = computed(() => (selectedFloor.value === 'PB' ? 'planta baja' : `piso ${selectedFloor.value}`));
 // Con GPS, los espacios más cercanos primero; sin GPS, por nombre.
 const spaces = computed(() =>
@@ -183,6 +219,34 @@ onIonViewWillEnter(() => location.refresh());
   margin: 0;
   font: var(--type-h6);
   color: var(--color-text);
+}
+
+.building__selection {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  padding: var(--space-12) var(--space-16);
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-card);
+}
+
+.building__selection-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.building__selection-name {
+  margin: 0;
+  font: var(--type-label);
+  color: var(--color-text);
+}
+
+.building__selection .app-button {
+  flex: none;
+  width: auto;
 }
 
 .building__floors {

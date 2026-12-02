@@ -92,7 +92,7 @@ function goBack(): void {
 
 function openBuilding(): void {
   if (!place.value) return;
-  ionRouter.push(`/edificios/${place.value.buildingId}?piso=${place.value.floor ?? 'PB'}`);
+  ionRouter.push(`/edificios/${place.value.buildingId}?piso=${place.value.floor ?? 'PB'}&lugar=${place.value.id}`);
 }
 
 void saved.hydrate();

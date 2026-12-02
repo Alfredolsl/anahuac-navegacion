@@ -71,8 +71,8 @@ describe('disponibilidad', () => {
   });
 
   test('lista y filtra los espacios con horario', () => {
-    expect(listSpaces(PLACES, {}, MONDAY_3PM)).toHaveLength(25);
-    expect(listSpaces(PLACES, { buildingId: 'edificio-1' }, MONDAY_3PM)).toHaveLength(14);
+    expect(listSpaces(PLACES, {}, MONDAY_3PM)).toHaveLength(27);
+    expect(listSpaces(PLACES, { buildingId: 'edificio-1' }, MONDAY_3PM)).toHaveLength(16);
     expect(listSpaces(PLACES, { category: 'taller' }, MONDAY_3PM).map(({ place }) => place.name)).toEqual([
       'Laboratorio de Fotografía',
       'Taller de maderas',
