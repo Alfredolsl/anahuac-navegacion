@@ -35,6 +35,14 @@
                 <p class="mine__muted">{{ locationOf(item) }}</p>
                 <p class="mine__muted">{{ item.reason }} · {{ peopleLabel(item.people) }}</p>
                 <p class="mine__status">Confirmada</p>
+                <button
+                  class="mine__cancel"
+                  type="button"
+                  :aria-label="`Cancelar reserva de ${placeOf(item)?.name}`"
+                  @click="toCancel = item"
+                >
+                  <AppIcon name="x" :size="20" />
+                </button>
                 <div class="mine__actions">
                   <AppButton
                     variant="secondary"
@@ -42,14 +50,6 @@
                     @click="ionRouter.push(`/navegacion?destino=${item.placeId}`)"
                   >
                     Cómo llegar
-                  </AppButton>
-                  <AppButton
-                    variant="secondary"
-                    size="sm"
-                    :aria-label="`Cancelar reserva de ${placeOf(item)?.name}`"
-                    @click="toCancel = item"
-                  >
-                    Cancelar
                   </AppButton>
                 </div>
               </article>
@@ -69,13 +69,7 @@
         </template>
       </div>
 
-      <BottomSheet
-        :open="toCancel !== null"
-        title="¿Cancelar reserva?"
-        :breakpoints="[0, 0.62]"
-        :initial-breakpoint="0.62"
-        @close="toCancel = null"
-      >
+      <BottomSheet :open="toCancel !== null" title="¿Cancelar reserva?" fit @close="toCancel = null">
         <template v-if="toCancel">
           <p class="t-body mine__muted">Liberarás este horario para alguien más.</p>
           <div class="mine__summary">
@@ -225,6 +219,7 @@ void reservations.refresh();
 }
 
 .mine__card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
@@ -241,6 +236,7 @@ void reservations.refresh();
 
 .mine__when {
   margin: 0;
+  padding-right: var(--space-40);
   font: var(--type-label);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-link);
@@ -276,9 +272,35 @@ void reservations.refresh();
 
 .mine__actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-8);
   margin-top: var(--space-4);
+}
+
+/* Cancelar: cruz arriba a la derecha; abre la confirmación antes de borrar nada. */
+.mine__cancel {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+
+.mine__cancel:active {
+  color: var(--color-text);
+  background: var(--color-surface-subtle);
+}
+
+.mine__cancel:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: -2px;
 }
 
 .mine__empty {

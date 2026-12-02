@@ -32,17 +32,18 @@
             <h2 id="booking-day" class="booking__label">Día · {{ selectedDay.long }}</h2>
             <div class="booking__days" role="group" aria-labelledby="booking-day">
               <button
-                v-for="day in days"
+                v-for="(day, index) in days"
                 :key="day.date"
                 class="booking__day"
-                :class="{ 'booking__day--selected': day.date === selectedDate }"
+                :class="{ 'booking__day--selected': day.date === selectedDate, 'booking__day--today': index === 0 }"
                 type="button"
                 :aria-pressed="day.date === selectedDate"
-                :aria-label="day.long"
+                :aria-label="index === 0 ? `Hoy, ${day.long}` : day.long"
                 @click="selectDay(day.date)"
               >
-                <span>{{ day.label }}</span>
-                <span>{{ day.short }}</span>
+                <span class="booking__day-name" aria-hidden="true">{{ weekdayName(day.label) }}</span>
+                <span class="booking__day-number" aria-hidden="true">{{ Number(day.date.slice(8, 10)) }}</span>
+                <span class="booking__day-dot" aria-hidden="true"></span>
               </button>
             </div>
             <p class="t-caption">Hoy + 6 días · {{ monthLabel }}</p>
@@ -156,6 +157,10 @@ const now = ref(new Date());
 let ticker: ReturnType<typeof setInterval> | undefined;
 
 const days = computed(() => bookingDays(now.value));
+/** "Hoy · Mié" → "MIÉ": en la tira de la semana, "hoy" se marca con un punto. */
+function weekdayName(label: string): string {
+  return label.replace('Hoy · ', '').toUpperCase();
+}
 const selectedDate = ref(days.value[0].date);
 const selection = ref<number[]>([]);
 const reason = ref('');
@@ -422,29 +427,88 @@ void reservations.refresh();
 
 .booking__days {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-12);
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-4);
 }
 
+/* Tira de semana: día abreviado arriba y el número en un círculo, que se rellena al elegirlo. */
 .booking__day {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
   align-items: center;
-  justify-content: center;
-  min-height: var(--size-control);
+  min-width: 0;
   padding: var(--space-4) 0;
-  font: var(--type-caption-medium);
   color: var(--color-text);
   cursor: pointer;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border-strong);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.booking__day:focus-visible {
+  outline: 2px solid var(--color-action-primary);
+  outline-offset: 2px;
+}
+
+.booking__day-name {
+  font: var(--type-label-small);
+  color: var(--color-text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.booking__day-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font: var(--type-body-medium);
+  border-radius: var(--radius-pill);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.booking__day:active .booking__day-number {
+  transform: scale(0.92);
+}
+
+.booking__day:not(.booking__day--selected):hover .booking__day-number {
+  background: var(--color-surface-subtle);
+}
+
+.booking__day-dot {
+  width: 5px;
+  height: 5px;
   border-radius: var(--radius-pill);
 }
 
-.booking__day--selected {
-  color: var(--color-on-chip-selected);
-  background: var(--color-chip-selected);
-  border-color: var(--color-chip-selected);
+.booking__day--today .booking__day-name,
+.booking__day--today .booking__day-number {
+  color: var(--color-action-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.booking__day--today .booking__day-dot {
+  background: var(--color-accent);
+}
+
+.booking__day--selected .booking__day-name {
+  color: var(--color-action-primary);
+}
+
+.booking__day--selected .booking__day-number {
+  color: var(--color-on-action-primary);
+  background: var(--color-action-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booking__day-number {
+    transition: none;
+  }
 }
 
 .booking__blocks {
