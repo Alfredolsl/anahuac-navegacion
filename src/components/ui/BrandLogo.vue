@@ -1,45 +1,60 @@
 <template>
   <svg
     class="brand-logo"
-    :width="size"
     :height="size"
-    viewBox="0 0 512 512"
+    :width="Math.round((size * 554.24) / 758.03)"
+    viewBox="0 0 554.24 758.03"
     :role="label ? 'img' : undefined"
     :aria-label="label || undefined"
     :aria-hidden="label ? undefined : 'true'"
     focusable="false"
   >
-    <rect width="512" height="512" rx="112" class="brand-logo__tile" />
     <path
-      class="brand-logo__pin"
-      d="M256 88c-80 0-144 62-144 140 0 106 144 204 144 204s144-98 144-204c0-78-64-140-144-140z"
+      class="brand-logo__orange"
+      d="M277.19,758.03c-38.32-47.1-74.76-93.72-110.7-142.93-51.6-70.65-115.34-165.38-145.77-245.51-9.23-24.31-17.75-48.09-19.9-74.34-4.23-51.67,7.88-103.27,32.02-148.04C93.95,33.86,221.36-23.1,346.1,8.77c128.98,32.95,218.05,156.55,207.25,290.15-1.73,21.36-8.99,41.34-16.14,61.34-26.32,73.6-80.89,158.76-126.91,223.7-42.06,59.35-85.3,115.19-133.12,174.07ZM474.22,292.14c0-108.95-88.18-197.27-196.96-197.27s-196.96,88.32-196.96,197.27,88.18,197.27,196.96,197.27,196.96-88.32,196.96-197.27Z"
     />
-    <path class="brand-logo__tile" d="M180 280v-70l76-50 76 50v70z" />
-    <rect class="brand-logo__door" x="236" y="232" width="40" height="48" rx="4" />
+    <path
+      class="brand-logo__paper"
+      d="M474.08,292.14c0,108.95-88.18,197.27-196.96,197.27s-196.96-88.32-196.96-197.27,88.18-197.27,196.96-197.27,196.96,88.32,196.96,197.27ZM320.04,341.33l5.92,19.2-21.58.02-.06,61.42,112.11.02v-61.34s-24.79-.65-24.79-.65l-58.71-153.92,20.67-.57-.1-62.18-152.66-.04.02,62.23,20.49.62-59.14,154.55-24.39-.25.02,61.49,112.01.04-.04-61.4-21.67-.45,6.99-18.87,84.92.08Z"
+    />
+    <path
+      class="brand-logo__ink"
+      d="M320.04,341.33l-84.92-.08-6.99,18.87,21.67.45.04,61.4-112.01-.04-.02-61.49,24.39.25,59.14-154.55-20.49-.62-.02-62.23,152.66.04.1,62.18-20.67.57,58.71,153.92,24.8.65v61.34s-112.12-.02-112.12-.02l.06-61.42,21.58-.02-5.92-19.2ZM329.92,326.78l16.86,48.21-28.32-.22.59,32.82,83.28-.05.05-32.5-20.64-.1-69.87-183.69,27.44-.99v-32.28s-124.43.1-124.43.1l.08,31.67c9.17,3.7,19.1-2.77,26.88,3.46l-69.36,181.76-20.54.23v32.27s83.63-.02,83.63-.02v-32.36s-28.1-.47-28.1-.47l17.49-48.13,104.96.3Z"
+    />
+    <path
+      class="brand-logo__orange"
+      d="M329.89,326.78l-104.96-.3-17.49,48.13,28.1.47v32.36s-83.65.02-83.65.02v-32.27s20.54-.23,20.54-.23l69.36-181.76c-7.78-6.23-17.71.23-26.88-3.46l-.08-31.67,124.43-.1v32.28s-27.45.99-27.45.99l69.87,183.69,20.64.1-.05,32.5-83.28.05-.59-32.82,28.32.22-16.86-48.21ZM318.87,297.42l-36.43-102.86c-.59-1.67-3.95-5.31-5.36-4.43l-4.95,3.1-36.51,104.22,36.67.99,46.58-1.03Z"
+    />
+    <path
+      class="brand-logo__ink"
+      d="M318.75,297.42l-46.58,1.03-36.67-.99,36.51-104.22,4.95-3.1c1.41-.88,4.77,2.76,5.36,4.43l36.43,102.86ZM297.94,282.99l-20.95-60.65-21.26,61.11,42.21-.46Z"
+    />
+    <polygon class="brand-logo__paper" points="298.22 282.99 256.02 283.45 277.27 222.34 298.22 282.99" />
   </svg>
 </template>
 
 <script setup lang="ts">
-// Isotipo de Anáhuac Navegación: un pin con un edificio, en púrpura de marca con la puerta naranja.
-// La misma geometría vive en public/logo.svg (favicon e íconos de la app instalable).
+// Logotipo de Anáhuac Navegación: pin naranja con la "A" de Anáhuac. `size` es el alto en px.
+// La misma geometría vive en public/logo.svg (favicon) y public/icon-source.svg (íconos de la app).
 withDefaults(defineProps<{ size?: number; label?: string }>(), { size: 96, label: '' });
 </script>
 
 <style scoped>
+/* Colores propios del logotipo: no cambian con el tema. */
 .brand-logo {
   display: block;
   flex: none;
 }
 
-.brand-logo__tile {
-  fill: var(--palette-primary);
+.brand-logo__orange {
+  fill: #f95704;
 }
 
-.brand-logo__pin {
-  fill: var(--neutral-0);
+.brand-logo__ink {
+  fill: #34251f;
 }
 
-.brand-logo__door {
-  fill: var(--palette-secondary);
+.brand-logo__paper {
+  fill: #fefdfd;
 }
 </style>

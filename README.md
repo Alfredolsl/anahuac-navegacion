@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo.svg" width="96" height="96" alt="Logotipo de Anáhuac Navegación" />
+  <img src="public/logo.svg" width="70" height="96" alt="Logotipo de Anáhuac Navegación" />
 </p>
 
 <h1 align="center">Anáhuac Navegación</h1>
@@ -50,9 +50,10 @@
 
 - **Tipografía:** **Zilla Slab** para títulos y **Roboto** para el texto, ambas locales vía `@fontsource`.
   Las clases de texto son `.t-title`, `.t-body` y `.t-caption`, y los atajos `--type-h1…h6`, `--type-body`…
-- **Logotipo:** un pin de ubicación con un edificio dentro: fondo púrpura, pin blanco y puerta naranja. Está
-  en `public/logo.svg` (favicon e íconos PWA `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) y como
-  componente en `src/components/ui/BrandLogo.vue`.
+- **Logotipo:** pin de ubicación naranja (`#F95704`) con la "A" de Anáhuac en café oscuro (`#34251F`) sobre
+  blanco. Sus colores son propios y no cambian con el tema. Está en `public/logo.svg` (favicon), en
+  `public/icon-source.svg` (versión cuadrada con fondo blanco de la que salen `icon-192.png`, `icon-512.png`
+  y `apple-touch-icon.png`) y como componente en `src/components/ui/BrandLogo.vue` (`size` = alto en px).
 - **Íconos:** de contorno, 24 × 24 con trazo de 2 px y geometrías de Lucide (ISC), definidos en
   `src/components/ui/AppIcon.vue`. No hay dependencia de íconos; agrega el SVG ahí.
 - **Tema:** solo claro por ahora (`color-scheme: light`).
@@ -115,7 +116,7 @@ src/
 tests/
 ├── unit/                   Vitest (jsdom): services, stores y componentes
 └── e2e/                    Playwright: un archivo por flujo; storage-state.json desactiva las alertas
-public/                     logo.svg, favicon, íconos PWA y manifest.webmanifest
+public/                     logo.svg, icon-source.svg, favicon, íconos PWA y manifest.webmanifest
 android/                    Proyecto nativo de Capacitor
 .github/workflows/deploy.yml  Lint + tests + build y publicación en GitHub Pages
 ```
